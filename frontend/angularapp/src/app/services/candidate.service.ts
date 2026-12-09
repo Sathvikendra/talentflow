@@ -20,4 +20,9 @@ export class CandidateService {
   createCandidate(candidate: any) {
   return this.http.post(this.apiUrl, candidate);
 }
+getCandidateById(id: number) {
+  return this.http.get(
+    `${this.apiUrl}/${id}`
+  );
+}
 }

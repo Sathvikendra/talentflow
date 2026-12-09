@@ -1,0 +1,39 @@
+<h2>Resume Documents</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>File Name</th>
+      <th>Type</th>
+      <th>Size</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+
+  <tbody>
+
+    <tr *ngFor="let resume of resumes">
+
+      <td>{{resume.id}}</td>
+
+      <td>
+        {{resume.originalFileName}}
+      </td>
+
+      <td>
+        {{resume.contentType}}
+      </td>
+
+      <td>
+        {{resume.fileSizeBytes}}
+      </td>
+
+      <td>
+        {{resume.parsingStatus}}
+      </td>
+
+    </tr>
+
+  </tbody>
+</table>

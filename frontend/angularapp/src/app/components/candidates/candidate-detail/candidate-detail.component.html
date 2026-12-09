@@ -1,0 +1,43 @@
+<div *ngIf="candidate">
+
+  <h2>
+    {{ candidate.firstName }}
+    {{ candidate.lastName }}
+  </h2>
+
+  <p>
+    <strong>Reference:</strong>
+    {{ candidate.candidateReference }}
+  </p>
+
+  <p>
+    <strong>Email:</strong>
+    {{ candidate.email }}
+  </p>
+
+  <p>
+    <strong>Phone:</strong>
+    {{ candidate.phone }}
+  </p>
+
+  <p>
+    <strong>Experience:</strong>
+    {{ candidate.totalExperienceYears }}
+  </p>
+
+  <p>
+    <strong>Current Title:</strong>
+    {{ candidate.currentTitle }}
+  </p>
+
+  <p>
+    <strong>Current Company:</strong>
+    {{ candidate.currentCompany }}
+  </p>
+
+  <p>
+    <strong>Status:</strong>
+    {{ candidate.status }}
+  </p>
+
+</div>

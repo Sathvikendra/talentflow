@@ -1,0 +1,49 @@
+<h2>Candidate Skills</h2>
+
+<table>
+
+  <thead>
+
+    <tr>
+      <th>Candidate</th>
+      <th>Skill</th>
+      <th>Proficiency</th>
+      <th>Experience</th>
+      <th>Source</th>
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr
+      *ngFor="
+      let skill of candidateSkills
+      "
+    >
+
+      <td>
+        {{ skill.candidateId }}
+      </td>
+
+      <td>
+        {{ skill.skillId }}
+      </td>
+
+      <td>
+        {{ skill.proficiency }}
+      </td>
+
+      <td>
+        {{ skill.yearsExperience }}
+      </td>
+
+      <td>
+        {{ skill.source }}
+      </td>
+
+    </tr>
+
+  </tbody>
+
+</table>

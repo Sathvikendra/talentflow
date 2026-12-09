@@ -1,0 +1,22 @@
+<h2>Notifications</h2>
+
+<div
+  class="notification-card"
+  *ngFor="
+    let notification of notifications
+  "
+>
+
+  <h4>
+    {{ notification.title }}
+  </h4>
+
+  <p>
+    {{ notification.message }}
+  </p>
+
+  <span>
+    {{ notification.createdAt }}
+  </span>
+
+</div>

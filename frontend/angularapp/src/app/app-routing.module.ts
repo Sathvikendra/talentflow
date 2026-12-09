@@ -34,6 +34,8 @@ import { L1EvaluationDetail } from './components/l1-evaluations/l1-evaluation-de
 import { ClientInterviewList } from './components/client-interviews/client-interview-list/client-interview-list.component';
 import { ClientInterviewForm } from './components/client-interviews/client-interview-form/client-interview-form.component';
 import { ClientInterviewDetail } from './components/client-interviews/client-interview-detail/client-interview-detail.component';
+import { ResumeListComponent } from './components/resumes/resume-list/resume-list.component';
+import { CandidateDetailComponent } from './components/candidates/candidate-detail/candidate-detail.component';
 
 const routes: Routes = [
 
@@ -171,7 +173,12 @@ const routes: Routes = [
         path: '',
         redirectTo: 'home',
         pathMatch: 'full'
-      }
+      },
+      {
+  path: 'resumes',
+  component: ResumeListComponent,
+  data: { breadcrumb: 'Resumes' }
+}
     ]
   },
 
@@ -179,7 +186,12 @@ const routes: Routes = [
   {
     path: '**',
     component: NotFound
-  }
+  },
+  {
+  path: 'candidates/:id',
+  component: CandidateDetailComponent,
+  data: { breadcrumb: 'Candidate Details' }
+}
 ];
 
 @NgModule({

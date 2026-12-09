@@ -56,6 +56,12 @@ import { L1EvaluationForm } from './components/l1-evaluations/l1-evaluation-form
 import { ClientInterviewList } from './components/client-interviews/client-interview-list/client-interview-list.component';
 import { ClientInterviewDetail } from './components/client-interviews/client-interview-detail/client-interview-detail.component';
 import { ClientInterviewForm } from './components/client-interviews/client-interview-form/client-interview-form.component';
+import { ResumeListComponent } from './components/resumes/resume-list/resume-list.component';
+import { CandidateDetailComponent } from './components/candidates/candidate-detail/candidate-detail.component';
+import { CandidateSkillListComponent } from './components/candidates/candidate-skill-list/candidate-skill-list.component';
+import { AiAssessmentDetailComponent } from './components/ai-assessments/ai-assessment-detail/ai-assessment-detail.component';
+import { NotificationListComponent } from './components/notifications/notification-list/notification-list.component';
+import { UserListComponent } from './components/admin/user-list/user-list.component';
 
 @NgModule({
   declarations: [
@@ -110,22 +116,19 @@ import { ClientInterviewForm } from './components/client-interviews/client-inter
     // Client Interviews
     ClientInterviewList,
     ClientInterviewDetail,
-    ClientInterviewForm
+    ClientInterviewForm,
+    ResumeListComponent,
+    CandidateDetailComponent,
+    CandidateSkillListComponent,
+    AiAssessmentDetailComponent,
+    NotificationListComponent,
+    UserListComponent,
   ],
 
-  imports: [
-    BrowserModule,
-    AppRoutingModule,
-    HttpClientModule,
-    FormsModule,
-    ReactiveFormsModule
-  ],
+  imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule, ReactiveFormsModule],
 
-  providers: [
-    provideBrowserGlobalErrorListeners(),
-    provideClientHydration()
-  ],
+  providers: [provideBrowserGlobalErrorListeners(), provideClientHydration()],
 
-  bootstrap: [App]
+  bootstrap: [App],
 })
 export class AppModule {}

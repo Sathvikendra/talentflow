@@ -1,0 +1,78 @@
+<h2>Create User</h2>
+
+<form (ngSubmit)="saveUser()">
+
+  <input
+    type="text"
+    name="username"
+    [(ngModel)]="user.username"
+    placeholder="Username"
+    required
+  />
+
+  <br><br>
+
+  <input
+    type="email"
+    name="email"
+    [(ngModel)]="user.email"
+    placeholder="Email"
+    required
+  />
+
+  <br><br>
+
+  <input
+    type="password"
+    name="password"
+    [(ngModel)]="user.password"
+    placeholder="Password"
+    required
+  />
+
+  <br><br>
+
+  <input
+    type="text"
+    name="firstName"
+    [(ngModel)]="user.firstName"
+    placeholder="First Name"
+  />
+
+  <br><br>
+
+  <input
+    type="text"
+    name="lastName"
+    [(ngModel)]="user.lastName"
+    placeholder="Last Name"
+  />
+
+  <br><br>
+
+  <select
+    name="role"
+    [(ngModel)]="user.role"
+  >
+
+    <option value="ADMIN">
+      ADMIN
+    </option>
+
+    <option value="REVIEWER">
+      REVIEWER
+    </option>
+
+    <option value="VIEWER">
+      VIEWER
+    </option>
+
+  </select>
+
+  <br><br>
+
+  <button type="submit">
+    Save User
+  </button>
+
+</form>

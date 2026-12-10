@@ -20,7 +20,7 @@ import { RequirementDetail } from './components/requirements/requirement-detail/
 import { CandidateListComponent } from './components/candidates/candidate-list/candidate-list.component';
 import { CandidateFormComponent } from './components/candidates/candidate-form/candidate-form.component';
 import { ResumeUploadComponent } from './components/resumes/resume-upload/resume-upload.component';
-
+import { ResumeDetail } from './components/resumes/resume-detail/resume-detail.component';
 // Submissions
 import { SubmissionList } from './components/submissions/submission-list/submission-list.component';
 import { SubmissionDetail } from './components/submissions/submission-detail/submission-detail.component';
@@ -36,7 +36,10 @@ import { ClientInterviewForm } from './components/client-interviews/client-inter
 import { ClientInterviewDetail } from './components/client-interviews/client-interview-detail/client-interview-detail.component';
 import { ResumeListComponent } from './components/resumes/resume-list/resume-list.component';
 import { CandidateDetailComponent } from './components/candidates/candidate-detail/candidate-detail.component';
-
+//ai
+import { SkillEvidenceList } from './components/ai-assessments/skill-evidence-list/skill-evidence-list.component';
+import { InterviewQuestionList } from './components/ai-assessments/interview-question-list/interview-question-list.component';
+import { AssessmentHistory } from './components/ai-assessments/assessment-history/assessment-history.component';
 const routes: Routes = [
 
   // Default route
@@ -191,6 +194,22 @@ const routes: Routes = [
   path: 'candidates/:id',
   component: CandidateDetailComponent,
   data: { breadcrumb: 'Candidate Details' }
+},
+{
+  path: 'resume-detail',
+  component: ResumeDetail
+},
+{
+  path: 'skill-evidence',
+  component: SkillEvidenceList
+},
+{
+  path: 'interview-questions',
+  component: InterviewQuestionList
+},
+{
+  path: 'assessment-history',
+  component: AssessmentHistory
 }
 ];
 

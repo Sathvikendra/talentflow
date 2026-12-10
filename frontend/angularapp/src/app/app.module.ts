@@ -62,6 +62,12 @@ import { CandidateSkillListComponent } from './components/candidates/candidate-s
 import { AiAssessmentDetailComponent } from './components/ai-assessments/ai-assessment-detail/ai-assessment-detail.component';
 import { NotificationListComponent } from './components/notifications/notification-list/notification-list.component';
 import { UserListComponent } from './components/admin/user-list/user-list.component';
+import { UserForm } from './components/admin/user-form/user-form.component';
+import { NotificationItem } from './components/notifications/notification-item/notification-item.component';
+import { ResumeDetail } from './components/resumes/resume-detail/resume-detail.component';
+import { SkillEvidenceList } from './components/ai-assessments/skill-evidence-list/skill-evidence-list.component';
+import { InterviewQuestionList } from './components/ai-assessments/interview-question-list/interview-question-list.component';
+import { AssessmentHistory } from './components/ai-assessments/assessment-history/assessment-history.component';
 
 @NgModule({
   declarations: [
@@ -123,6 +129,12 @@ import { UserListComponent } from './components/admin/user-list/user-list.compon
     AiAssessmentDetailComponent,
     NotificationListComponent,
     UserListComponent,
+    UserForm,
+    NotificationItem,
+    ResumeDetail,
+    SkillEvidenceList,
+    InterviewQuestionList,
+    AssessmentHistory,
   ],
 
   imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule, ReactiveFormsModule],

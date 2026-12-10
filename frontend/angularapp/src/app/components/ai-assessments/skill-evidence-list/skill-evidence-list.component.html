@@ -1,0 +1,23 @@
+<h2>Skill Evidence</h2>
+
+<div
+  class="evidence-card"
+  *ngFor="let item of evidences"
+>
+
+  <h3>
+    {{ item.skill }}
+  </h3>
+
+  <p>
+    {{ item.evidence }}
+  </p>
+
+  <span class="confidence">
+
+    Confidence:
+    {{ item.confidence }}
+
+  </span>
+
+</div>

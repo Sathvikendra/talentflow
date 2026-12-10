@@ -1,0 +1,24 @@
+<div
+  class="notification-card"
+  [class.read]="isRead"
+>
+
+  <div class="header">
+
+    <h4>{{ title }}</h4>
+
+    <span class="type">
+      {{ type }}
+    </span>
+
+  </div>
+
+  <p>
+    {{ message }}
+  </p>
+
+  <small>
+    {{ createdAt }}
+  </small>
+
+</div>

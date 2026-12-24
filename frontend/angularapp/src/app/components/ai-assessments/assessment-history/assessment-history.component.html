@@ -1,29 +1,72 @@
-<h2>Assessment History</h2>
+<div class="assessment-history-container">
 
-<table>
+  <h2>Assessment History</h2>
 
-  <thead>
+  <!-- Loading -->
+  <div *ngIf="isLoading">
+    <p>Loading assessment history...</p>
+  </div>
 
-    <tr>
-      <th>Date</th>
-      <th>Status</th>
-      <th>Score</th>
-    </tr>
+  <!-- Error -->
+  <div *ngIf="errorMessage && !isLoading">
+    <p>{{ errorMessage }}</p>
 
-  </thead>
+    <button (click)="retryLoad()">
+      Retry
+    </button>
+  </div>
 
-  <tbody>
+  <!-- History Table -->
+  <div *ngIf="!isLoading && !errorMessage">
 
-    <tr *ngFor="let record of history">
+    <table *ngIf="history.length > 0; else noHistory">
 
-      <td>{{ record.date }}</td>
+      <thead>
+        <tr>
+          <th>Assessment ID</th>
+          <th>Status</th>
+          <th>Model</th>
+          <th>Summary</th>
+          <th>Created At</th>
+          <th>Completed At</th>
+        </tr>
+      </thead>
 
-      <td>{{ record.status }}</td>
+      <tbody>
 
-      <td>{{ record.score }}</td>
+        <tr *ngFor="let record of history">
 
-    </tr>
+          <td>{{ record.id }}</td>
 
-  </tbody>
+          <td>{{ record.assessmentStatus }}</td>
 
-</table>
+          <td>{{ record.modelName || 'N/A' }}</td>
+
+          <td>
+            {{ record.summary || 'No summary available.' }}
+          </td>
+
+          <td>
+            {{ record.createdAt | date:'medium' }}
+          </td>
+
+          <td>
+            {{ record.completedAt
+              ? (record.completedAt | date:'medium')
+              : 'Not completed' }}
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+    <!-- Empty State -->
+    <ng-template #noHistory>
+      <p>No assessment history found for this submission.</p>
+    </ng-template>
+
+  </div>
+
+</div>

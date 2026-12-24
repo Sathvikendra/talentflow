@@ -1,8 +1,17 @@
 export interface ApiError {
-    success: false;
+  status: number;
   message: string;
-  timestamp: string;
-  path: string;
+  validationErrors?: ValidationError[];
+  timestamp?: string;
+  path?: string;
+  details?: unknown;
+}
+
+export interface ApiErrorResponse {
+  success?: boolean;
+  message?: string;
+  timestamp?: string;
+  path?: string;
   errors?: ValidationError[];
 }
 

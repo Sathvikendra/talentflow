@@ -1,81 +1,162 @@
-<h2>Create Candidate</h2>
+<div class="candidate-form-page">
 
-<form (ngSubmit)="saveCandidate()">
+  <h1>Create Candidate</h1>
+  <p>Enter the candidate's professional information.</p>
 
-  <input
-    type="text"
-    [(ngModel)]="candidate.candidateReference"
-    name="candidateReference"
-    placeholder="Candidate Reference"
-  >
+  <div *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
 
-  <br><br>
+  <form #candidateForm="ngForm"
+        (ngSubmit)="saveCandidate(candidateForm)"
+        novalidate>
 
-  <input
-    type="text"
-    [(ngModel)]="candidate.firstName"
-    name="firstName"
-    placeholder="First Name"
-  >
+    <fieldset>
+      <legend>Basic Information</legend>
 
-  <br><br>
+      <div>
+        <label for="candidateReference">Candidate Reference *</label>
+        <input
+          id="candidateReference"
+          name="candidateReference"
+          [(ngModel)]="candidate.candidateReference"
+          required
+          maxlength="50"
+          #candidateReference="ngModel">
 
-  <input
-    type="text"
-    [(ngModel)]="candidate.lastName"
-    name="lastName"
-    placeholder="Last Name"
-  >
+        <small *ngIf="candidateReference.invalid && candidateReference.touched">
+          Candidate reference is required.
+        </small>
+      </div>
 
-  <br><br>
+      <div>
+        <label for="firstName">First Name *</label>
+        <input
+          id="firstName"
+          name="firstName"
+          [(ngModel)]="candidate.firstName"
+          required
+          maxlength="100"
+          #firstName="ngModel">
 
-  <input
-    type="email"
-    [(ngModel)]="candidate.email"
-    name="email"
-    placeholder="Email"
-  >
+        <small *ngIf="firstName.invalid && firstName.touched">
+          First name is required.
+        </small>
+      </div>
 
-  <br><br>
+      <div>
+        <label for="lastName">Last Name</label>
+        <input
+          id="lastName"
+          name="lastName"
+          [(ngModel)]="candidate.lastName"
+          maxlength="100">
+      </div>
 
-  <input
-    type="text"
-    [(ngModel)]="candidate.phone"
-    name="phone"
-    placeholder="Phone"
-  >
+      <div>
+        <label for="email">Email *</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="candidate.email"
+          required
+          email
+          maxlength="255"
+          #email="ngModel">
 
-  <br><br>
+        <small *ngIf="email.invalid && email.touched">
+          Enter a valid email address.
+        </small>
+      </div>
 
-  <input
-    type="number"
-    [(ngModel)]="candidate.totalExperienceYears"
-    name="experience"
-    placeholder="Experience"
-  >
+      <div>
+        <label for="phone">Phone</label>
+        <input
+          id="phone"
+          name="phone"
+          [(ngModel)]="candidate.phone">
+      </div>
+    </fieldset>
 
-  <br><br>
+    <fieldset>
+      <legend>Professional Information</legend>
 
-  <input
-    type="text"
-    [(ngModel)]="candidate.currentTitle"
-    name="title"
-    placeholder="Current Title"
-  >
+      <div>
+        <label for="totalExperienceYears">Total Experience (Years)</label>
+        <input
+          id="totalExperienceYears"
+          type="number"
+          name="totalExperienceYears"
+          [(ngModel)]="candidate.totalExperienceYears"
+          min="0"
+          max="999.9"
+          step="0.1">
+      </div>
 
-  <br><br>
+      <div>
+        <label for="currentTitle">Current Title</label>
+        <input
+          id="currentTitle"
+          name="currentTitle"
+          [(ngModel)]="candidate.currentTitle">
+      </div>
 
-  <input
-    type="text"
-    [(ngModel)]="candidate.currentCompany"
-    name="company"
-    placeholder="Current Company"
-  >
+      <div>
+        <label for="currentCompany">Current Company</label>
+        <input
+          id="currentCompany"
+          name="currentCompany"
+          [(ngModel)]="candidate.currentCompany">
+      </div>
 
-  <br><br>
+      <div>
+        <label for="currentLocation">Current Location</label>
+        <input
+          id="currentLocation"
+          name="currentLocation"
+          [(ngModel)]="candidate.currentLocation">
+      </div>
 
-  <button type="submit">
-    Save Candidate
-  </button>
+      <div>
+        <label for="preferredLocation">Preferred Location</label>
+        <input
+          id="preferredLocation"
+          name="preferredLocation"
+          [(ngModel)]="candidate.preferredLocation">
+      </div>
 
-</form>
+      <div>
+        <label for="noticePeriodDays">Notice Period (Days)</label>
+        <input
+          id="noticePeriodDays"
+          type="number"
+          name="noticePeriodDays"
+          [(ngModel)]="candidate.noticePeriodDays"
+          min="0"
+          step="1">
+      </div>
+
+      <div>
+        <label for="profileSummary">Profile Summary</label>
+        <textarea
+          id="profileSummary"
+          name="profileSummary"
+          rows="5"
+          [(ngModel)]="candidate.profileSummary">
+        </textarea>
+      </div>
+    </fieldset>
+
+    <div>
+      <button type="submit" [disabled]="isSaving">
+        {{ isSaving ? 'Saving...' : 'Save Candidate' }}
+      </button>
+
+      <button type="button" (click)="cancel()" [disabled]="isSaving">
+        Cancel
+      </button>
+    </div>
+
+  </form>
+</div>

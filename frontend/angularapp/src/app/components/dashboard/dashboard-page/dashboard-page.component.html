@@ -15,13 +15,15 @@
     </div>
 
     <div class="dashboard-quick-actions">
-      <button type="button"
+      <button
+        type="button"
         class="primary-button"
         (click)="onCreateRequirement()">
         + New Requirement
       </button>
 
-      <button type="button"
+      <button
+        type="button"
         class="secondary-button"
         (click)="onViewSubmissions()">
         View Submissions
@@ -41,12 +43,15 @@
     </app-loading-spinner>
 
     <app-error-message
-      *ngIf="errorMessage"
+      *ngIf="!isLoading && errorMessage"
       title="Unable to load dashboard"
       [message]="errorMessage">
     </app-error-message>
 
-    <div class="metrics-grid" *ngIf="!isLoading && !errorMessage">
+    <div
+      class="metrics-grid"
+      *ngIf="!isLoading && !errorMessage">
+
       <app-metric-card
         *ngFor="let metric of metrics"
         [title]="metric.title"
@@ -54,26 +59,56 @@
         [description]="metric.description"
         [icon]="metric.icon">
       </app-metric-card>
+
     </div>
   </section>
 
   <section class="dashboard-section" aria-labelledby="submissions-heading">
+
     <div class="section-heading">
       <div>
         <h2 id="submissions-heading">Submission Overview</h2>
         <p>Track submissions through their workflow stages</p>
       </div>
 
-      <button type="button"
+      <button
+        type="button"
         class="text-button"
         (click)="onViewSubmissions()">
         View all
       </button>
     </div>
 
-    <app-submission-summary
-      [statuses]="submissionStatuses">
-    </app-submission-summary>
+    <app-loading-spinner
+      *ngIf="isLoading"
+      message="Loading submission statuses...">
+    </app-loading-spinner>
+
+    <app-error-message
+      *ngIf="!isLoading && errorMessage"
+      title="Unable to load submissions"
+      [message]="errorMessage">
+    </app-error-message>
+
+    <ng-container *ngIf="!isLoading && !errorMessage">
+
+      <app-submission-summary
+        *ngIf="hasSubmissions"
+        [statuses]="submissionStatuses"
+        [totalSubmissions]="totalSubmissions">
+      </app-submission-summary>
+
+      <div
+        class="empty-state"
+        *ngIf="!hasSubmissions">
+        <h3>No submissions yet</h3>
+        <p>
+          Candidate submissions will appear here once they enter the workflow.
+        </p>
+      </div>
+
+    </ng-container>
+
   </section>
 
 </div>

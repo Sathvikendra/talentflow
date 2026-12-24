@@ -3,10 +3,10 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 @Component({
   selector: 'app-empty-state',
   standalone: false,
-  styleUrl: './empty-state.component.scss',
   templateUrl: './empty-state.component.html',
+  styleUrl: './empty-state.component.scss',
 })
-export class EmptyState {
+export class EmptyStateComponent {
   @Input() title = 'Nothing here yet';
   @Input() description = 'There are no items to display.';
   @Input() actionLabel = '';

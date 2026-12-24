@@ -1,13 +1,41 @@
+export type AIAssessmentStatus = 'PENDING' | 'COMPLETED' | 'FAILED';
+
 export interface AiAssessment {
-
   id: number;
+  submissionId: number;
+  resumeDocumentId: number | null;
+  modelName: string | null;
+  promptVersion: string | null;
+  assessmentStatus: AIAssessmentStatus;
 
-  candidateId: number;
+  matchedSkills: unknown | null;
+  missingSkills: unknown | null;
+  evidence: unknown | null;
+  interviewQuestions: unknown | null;
+  summary: string | null;
+  rawResponse: unknown | null;
+  errorMessage: string | null;
 
-  matchScore: number;
+  createdAt: string;
+  completedAt: string | null;
+}
 
-  summary: string;
+export interface CreateAiAssessmentRequest {
+  submissionId: number;
+  resumeDocumentId?: number | null;
+  modelName?: string | null;
+  promptVersion?: string | null;
+}
 
-  status: string;
+export interface CompleteAiAssessmentRequest {
+  matchedSkills?: unknown | null;
+  missingSkills?: unknown | null;
+  evidence?: unknown | null;
+  interviewQuestions?: unknown | null;
+  summary?: string | null;
+  rawResponse?: unknown | null;
+}
 
+export interface FailAiAssessmentRequest {
+  errorMessage: string;
 }

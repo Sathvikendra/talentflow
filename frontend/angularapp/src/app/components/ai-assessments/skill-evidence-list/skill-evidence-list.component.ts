@@ -1,42 +1,18 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+
+import { AiAssessment } from '../../../models/ai-assessment.model';
 
 @Component({
   selector: 'app-skill-evidence-list',
   standalone: false,
   styleUrl: './skill-evidence-list.component.scss',
-  templateUrl: './skill-evidence-list.component.html',
+  templateUrl: './skill-evidence-list.component.html'
 })
 export class SkillEvidenceList {
 
-   evidences: any[] = [];
+  @Input() assessment: AiAssessment | null = null;
 
-  ngOnInit(): void {
-
-    this.evidences = [
-
-      {
-        skill: 'Java',
-        evidence:
-          'Found Java development experience in resume',
-        confidence: 'HIGH'
-      },
-
-      {
-        skill: 'Spring Boot',
-        evidence:
-          'Multiple Spring Boot projects identified',
-        confidence: 'HIGH'
-      },
-
-      {
-        skill: 'AWS',
-        evidence:
-          'Mentioned AWS deployment experience',
-        confidence: 'MEDIUM'
-      }
-
-    ];
-
+  get evidences(): unknown {
+    return this.assessment?.evidence ?? null;
   }
-
 }

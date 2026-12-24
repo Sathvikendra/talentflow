@@ -1,15 +1,11 @@
 export interface Notification {
-
   id: number;
-
-  title: string;
-
-  message: string;
-
+  userId: number;
   type: string;
-
+  message: string;
+  referenceType: string | null;
+  referenceId: number | null;
   isRead: boolean;
-
   createdAt: string;
-
+  readAt: string | null;
 }

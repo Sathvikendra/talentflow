@@ -1,43 +1,69 @@
-<div *ngIf="candidate">
+<div class="candidate-detail-page">
 
-  <h2>
-    {{ candidate.firstName }}
-    {{ candidate.lastName }}
-  </h2>
+  <div class="page-header">
+    <button type="button" (click)="goBack()">
+      ← Back to Candidates
+    </button>
+    <h1>Candidate Details</h1>
+  </div>
 
-  <p>
-    <strong>Reference:</strong>
-    {{ candidate.candidateReference }}
-  </p>
+  <div *ngIf="isLoading">
+    Loading candidate...
+  </div>
 
-  <p>
-    <strong>Email:</strong>
-    {{ candidate.email }}
-  </p>
+  <div *ngIf="!isLoading && errorMessage">
+    <p>{{ errorMessage }}</p>
+    <button type="button" (click)="loadCandidate()">Retry</button>
+  </div>
 
-  <p>
-    <strong>Phone:</strong>
-    {{ candidate.phone }}
-  </p>
+  <ng-container *ngIf="!isLoading && !errorMessage && candidate">
 
-  <p>
-    <strong>Experience:</strong>
-    {{ candidate.totalExperienceYears }}
-  </p>
+    <section>
+      <h2>{{ candidate.firstName }} {{ candidate.lastName || '' }}</h2>
+      <p>{{ candidate.candidateReference }}</p>
+      <p><strong>Status:</strong> {{ candidate.status }}</p>
+    </section>
 
-  <p>
-    <strong>Current Title:</strong>
-    {{ candidate.currentTitle }}
-  </p>
+    <section>
+      <h3>Contact Information</h3>
 
-  <p>
-    <strong>Current Company:</strong>
-    {{ candidate.currentCompany }}
-  </p>
+      <p><strong>Email:</strong> {{ candidate.email }}</p>
+      <p><strong>Phone:</strong> {{ candidate.phone || 'Not specified' }}</p>
+      <p><strong>Current Location:</strong> {{ candidate.currentLocation || 'Not specified' }}</p>
+      <p><strong>Preferred Location:</strong> {{ candidate.preferredLocation || 'Not specified' }}</p>
+    </section>
 
-  <p>
-    <strong>Status:</strong>
-    {{ candidate.status }}
-  </p>
+    <section>
+      <h3>Professional Information</h3>
 
+      <p><strong>Experience:</strong> {{ candidate.totalExperienceYears ?? 'Not specified' }} years</p>
+      <p><strong>Current Title:</strong> {{ candidate.currentTitle || 'Not specified' }}</p>
+      <p><strong>Current Company:</strong> {{ candidate.currentCompany || 'Not specified' }}</p>
+      <p><strong>Notice Period:</strong> {{ candidate.noticePeriodDays ?? 'Not specified' }} days</p>
+    </section>
+
+    <section>
+      <h3>Profile Summary</h3>
+      <p>{{ candidate.profileSummary || 'No profile summary available.' }}</p>
+    </section>
+
+    <section>
+      <h3>Record Information</h3>
+
+      <p><strong>Created By:</strong> {{ getCreatedBy() }}</p>
+      <p><strong>Created At:</strong>
+        {{ candidate.createdAt ? (candidate.createdAt | date:'medium') : 'Not available' }}
+      </p>
+      <p><strong>Last Updated:</strong>
+        {{ candidate.updatedAt ? (candidate.updatedAt | date:'medium') : 'Not available' }}
+      </p>
+    </section>
+
+    <section>
+      <app-candidate-skill-list
+        [candidateId]="candidate.id">
+      </app-candidate-skill-list>
+    </section>
+
+  </ng-container>
 </div>

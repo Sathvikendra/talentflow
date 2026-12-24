@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Submission, SubmissionStatus } from '../../../models/submission.model';
 import { SubmissionService } from '../../../services/submission.service';
 
@@ -32,7 +32,8 @@ export class SubmissionList implements OnInit {
   ];
 
   constructor(
-    private readonly submissionService: SubmissionService
+    private readonly submissionService: SubmissionService,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -45,14 +46,16 @@ export class SubmissionList implements OnInit {
 
     this.submissionService.getAllSubmissions().subscribe({
       next: (data: Submission[]) => {
-        this.submissions = data;
+        this.submissions = data ?? [];
         this.applyFilters();
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.errorMessage =
           error.message || 'Unable to load submissions.';
         this.isLoading = false;
+        this.cdr.markForCheck();
       }
     });
   }

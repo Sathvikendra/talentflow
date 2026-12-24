@@ -1,10 +1,66 @@
-<h2>Notifications</h2>
+<div class="notification-list-page">
 
-<app-notification-item
-  *ngFor="let notification of notifications"
-  [title]="notification.title"
-  [message]="notification.message"
-  [type]="notification.type"
-  [createdAt]="notification.createdAt"
-  [isRead]="notification.isRead">
-</app-notification-item>
+  <div class="notification-list-header">
+    <div>
+      <h2>Notifications</h2>
+      <p>Stay updated on your talent workflow.</p>
+    </div>
+
+    <div class="notification-header-actions">
+      <span class="unread-count" *ngIf="unreadCount > 0">
+        {{ unreadCount }} unread
+      </span>
+
+      <button
+        type="button"
+        class="secondary-button"
+        *ngIf="unreadCount > 0 && !isLoading"
+        [disabled]="isMarkingAllAsRead"
+        (click)="markAllAsRead()">
+        {{ isMarkingAllAsRead ? 'Marking...' : 'Mark all as read' }}
+      </button>
+    </div>
+  </div>
+
+  <app-loading-spinner
+    *ngIf="isLoading"
+    message="Loading notifications...">
+  </app-loading-spinner>
+
+  <app-error-message
+    *ngIf="!isLoading && errorMessage"
+    title="Unable to load notifications"
+    [message]="errorMessage">
+  </app-error-message>
+
+  <div
+    class="notification-list"
+    *ngIf="!isLoading && !errorMessage && notifications.length > 0">
+
+    <app-notification-item
+      *ngFor="let notification of notifications"
+      [title]="notification.type"
+      [message]="notification.message"
+      [type]="notification.type"
+      [createdAt]="notification.createdAt"
+      [isRead]="notification.isRead"
+      (markRead)="markAsRead(notification)">
+    </app-notification-item>
+
+  </div>
+
+  <app-empty-state
+    *ngIf="!isLoading && !errorMessage && notifications.length === 0"
+    title="No notifications"
+    description="You're all caught up. New notifications will appear here.">
+  </app-empty-state>
+
+  <button
+    type="button"
+    class="secondary-button"
+    *ngIf="!isLoading && errorMessage"
+    (click)="loadNotifications()">
+    Retry
+  </button>
+
+</div>

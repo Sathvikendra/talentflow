@@ -1,25 +1,90 @@
-<div *ngIf="assessment">
+<div class="assessment-container">
 
-  <h2>AI Assessment</h2>
+  <h2>AI Assessment Details</h2>
 
-  <p>
-    Candidate:
-    {{ assessment.candidateId }}
-  </p>
+  <!-- Loading -->
+  <div *ngIf="isLoading">
+    <p>Loading assessment...</p>
+  </div>
 
-  <p>
-    Match Score:
-    {{ assessment.matchScore }}%
-  </p>
+  <!-- Error -->
+  <div *ngIf="errorMessage && !isLoading">
+    <p>{{ errorMessage }}</p>
 
-  <p>
-    Status:
-    {{ assessment.status }}
-  </p>
+    <button (click)="retryLoad()">
+      Retry
+    </button>
+  </div>
 
-  <p>
-    Summary:
-    {{ assessment.summary }}
-  </p>
+  <!-- Assessment Details -->
+  <div *ngIf="assessment && !isLoading">
+
+    <p>
+      <strong>Assessment ID:</strong>
+      {{ assessment.id }}
+    </p>
+
+    <p>
+      <strong>Submission ID:</strong>
+      {{ assessment.submissionId }}
+    </p>
+
+    <p>
+      <strong>Resume Document ID:</strong>
+      {{ assessment.resumeDocumentId ?? 'N/A' }}
+    </p>
+
+    <p>
+      <strong>Model:</strong>
+      {{ assessment.modelName || 'N/A' }}
+    </p>
+
+    <p>
+      <strong>Prompt Version:</strong>
+      {{ assessment.promptVersion || 'N/A' }}
+    </p>
+
+    <p>
+      <strong>Status:</strong>
+      {{ assessment.assessmentStatus }}
+    </p>
+
+    <p>
+      <strong>Summary:</strong>
+      {{ assessment.summary || 'No summary available.' }}
+    </p>
+
+    <p>
+      <strong>Created At:</strong>
+      {{ assessment.createdAt | date:'medium' }}
+    </p>
+
+    <p>
+      <strong>Completed At:</strong>
+      {{ assessment.completedAt
+        ? (assessment.completedAt | date:'medium')
+        : 'Not completed' }}
+    </p>
+
+    <p *ngIf="assessment.errorMessage">
+      <strong>Error:</strong>
+      {{ assessment.errorMessage }}
+    </p>
+
+    <hr>
+
+    <h3>Matched Skills</h3>
+    <pre>{{ assessment.matchedSkills | json }}</pre>
+
+    <h3>Missing Skills</h3>
+    <pre>{{ assessment.missingSkills | json }}</pre>
+
+    <h3>Evidence</h3>
+    <pre>{{ assessment.evidence | json }}</pre>
+
+    <h3>Interview Questions</h3>
+    <pre>{{ assessment.interviewQuestions | json }}</pre>
+
+  </div>
 
 </div>

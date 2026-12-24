@@ -1,32 +1,55 @@
-import { Injectable, inject }
-from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
-import { HttpClient }
-from '@angular/common/http';
+import { environment } from '../../environments/environment';
+import { User } from '../models/user.model';
 
-import { Observable }
-from 'rxjs';
+export interface CreateUserRequest {
+  username: string;
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  role?: User['role'];
+}
 
-import { environment }
-from '../../environments/environment.development';
+export interface UpdateUserRequest {
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: User['role'];
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserAdminService {
 
-  private http =
-    inject(HttpClient);
+  private http = inject(HttpClient);
 
-  private apiUrl =
-    `${environment.apiUrl}/users`;
+  private readonly apiUrl = `${environment.apiUrl}/users`;
 
-  getAllUsers():
-  Observable<any[]> {
+  getAllUsers(): Observable<User[]> {
+    return this.http.get<User[]>(this.apiUrl);
+  }
 
-    return this.http.get<any[]>(
-      this.apiUrl
+  getUserById(id: number): Observable<User> {
+    return this.http.get<User>(`${this.apiUrl}/${id}`);
+  }
+
+  createUser(request: CreateUserRequest): Observable<User> {
+    return this.http.post<User>(this.apiUrl, request);
+  }
+
+  updateUser(id: number, request: UpdateUserRequest): Observable<User> {
+    return this.http.put<User>(`${this.apiUrl}/${id}`, request);
+  }
+
+  deactivateUser(id: number): Observable<User> {
+    return this.http.patch<User>(
+      `${this.apiUrl}/${id}/deactivate`,
+      {}
     );
-
   }
 }

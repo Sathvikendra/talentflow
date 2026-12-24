@@ -1,39 +1,72 @@
-<h2>Resume Documents</h2>
+<div>
 
-<table>
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>File Name</th>
-      <th>Type</th>
-      <th>Size</th>
-      <th>Status</th>
-    </tr>
-  </thead>
+  <h2>Resume Documents</h2>
 
-  <tbody>
+  <button routerLink="/resumes/upload">
+    Upload Resume
+  </button>
 
-    <tr *ngFor="let resume of resumes">
+  <div *ngIf="isLoading">
+    Loading resume documents...
+  </div>
 
-      <td>{{resume.id}}</td>
+  <div *ngIf="errorMessage" role="alert">
+    {{ errorMessage }}
 
-      <td>
-        {{resume.originalFileName}}
-      </td>
+    <button type="button" (click)="loadResumes()">
+      Retry
+    </button>
+  </div>
 
-      <td>
-        {{resume.contentType}}
-      </td>
+  <div *ngIf="!isLoading && !errorMessage && resumes.length === 0">
+    No resume documents found.
+  </div>
 
-      <td>
-        {{resume.fileSizeBytes}}
-      </td>
+  <table *ngIf="!isLoading && resumes.length > 0">
 
-      <td>
-        {{resume.parsingStatus}}
-      </td>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Candidate</th>
+        <th>File Name</th>
+        <th>Upload Date</th>
+        <th>Size</th>
+        <th>Parsing Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
 
-    </tr>
+    <tbody>
+      <tr *ngFor="let resume of resumes">
 
-  </tbody>
-</table>
+        <td>{{ resume.id }}</td>
+
+        <td>{{ resume.candidateName }}</td>
+
+        <td>{{ resume.originalFileName }}</td>
+
+        <td>
+          {{ resume.uploadedAt
+            ? (resume.uploadedAt | date:'medium')
+            : 'Not available' }}
+        </td>
+
+        <td>{{ formatFileSize(resume.fileSizeBytes) }}</td>
+
+        <td>{{ resume.parsingStatus }}</td>
+
+        <td>
+          <button
+            type="button"
+            (click)="viewResume(resume.id)"
+          >
+            View
+          </button>
+        </td>
+
+      </tr>
+    </tbody>
+
+  </table>
+
+</div>

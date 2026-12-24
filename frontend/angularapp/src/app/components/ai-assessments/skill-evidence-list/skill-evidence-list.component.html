@@ -1,23 +1,31 @@
-<h2>Skill Evidence</h2>
+<div class="skill-evidence-container">
 
-<div
-  class="evidence-card"
-  *ngFor="let item of evidences"
->
+  <h2>Skill Evidence</h2>
 
-  <h3>
-    {{ item.skill }}
-  </h3>
+  <ng-container *ngIf="assessment as currentAssessment">
 
-  <p>
-    {{ item.evidence }}
+    <ng-container *ngIf="currentAssessment.assessmentStatus === 'COMPLETED'; else assessmentPending">
+
+      <ng-container *ngIf="currentAssessment.evidence; else noEvidence">
+
+        <pre>{{ currentAssessment.evidence | json }}</pre>
+
+      </ng-container>
+
+    </ng-container>
+
+    <ng-template #assessmentPending>
+      <p>Skill evidence is not available yet.</p>
+    </ng-template>
+
+    <ng-template #noEvidence>
+      <p>No skill evidence was generated for this assessment.</p>
+    </ng-template>
+
+  </ng-container>
+
+  <p *ngIf="!assessment">
+    No assessment selected.
   </p>
-
-  <span class="confidence">
-
-    Confidence:
-    {{ item.confidence }}
-
-  </span>
 
 </div>

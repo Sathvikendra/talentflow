@@ -1,78 +1,153 @@
-<h2>Create User</h2>
+<div class="user-form-page">
 
-<form (ngSubmit)="saveUser()">
+  <app-page-header
+    [title]="isEditMode ? 'Edit User' : 'Create User'"
+    [description]="isEditMode
+      ? 'Update user details and access permissions.'
+      : 'Create a new TalentFlow user account.'">
+  </app-page-header>
 
-  <input
-    type="text"
-    name="username"
-    [(ngModel)]="user.username"
-    placeholder="Username"
-    required
-  />
+  <!-- Loading -->
+  <app-loading-spinner
+    *ngIf="isLoading"
+    message="Loading user details...">
+  </app-loading-spinner>
 
-  <br><br>
+  <!-- General Error -->
+  <app-error-message
+    *ngIf="!isLoading && errorMessage"
+    [message]="errorMessage">
+  </app-error-message>
 
-  <input
-    type="email"
-    name="email"
-    [(ngModel)]="user.email"
-    placeholder="Email"
-    required
-  />
+  <form
+    *ngIf="!isLoading && (!errorMessage || !isEditMode)"
+    #userForm="ngForm"
+    (ngSubmit)="saveUser()">
 
-  <br><br>
+    <!-- Username -->
+    <div>
+      <label for="username">Username</label>
+      <input
+        id="username"
+        type="text"
+        name="username"
+        [(ngModel)]="user.username"
+        required
+        maxlength="50"
+        placeholder="Username"
+        [readonly]="isEditMode"
+      />
+      <p *ngIf="getFieldError('username')" role="alert">
+        {{ getFieldError('username') }}
+      </p>
+    </div>
 
-  <input
-    type="password"
-    name="password"
-    [(ngModel)]="user.password"
-    placeholder="Password"
-    required
-  />
+    <!-- Email -->
+    <div>
+      <label for="email">Email</label>
+      <input
+        id="email"
+        type="email"
+        name="email"
+        [(ngModel)]="user.email"
+        required
+        email
+        maxlength="100"
+        placeholder="Email"
+      />
+      <p *ngIf="getFieldError('email')" role="alert">
+        {{ getFieldError('email') }}
+      </p>
+    </div>
 
-  <br><br>
+    <!-- Password -->
+    <div *ngIf="!isEditMode">
+      <label for="password">Password</label>
+      <input
+        id="password"
+        type="password"
+        name="password"
+        [(ngModel)]="user.password"
+        required
+        minlength="8"
+        maxlength="100"
+        placeholder="Password"
+        autocomplete="new-password"
+      />
+      <p *ngIf="getFieldError('password')" role="alert">
+        {{ getFieldError('password') }}
+      </p>
+    </div>
 
-  <input
-    type="text"
-    name="firstName"
-    [(ngModel)]="user.firstName"
-    placeholder="First Name"
-  />
+    <!-- First Name -->
+    <div>
+      <label for="firstName">First Name</label>
+      <input
+        id="firstName"
+        type="text"
+        name="firstName"
+        [(ngModel)]="user.firstName"
+        required
+        maxlength="50"
+        placeholder="First Name"
+      />
+      <p *ngIf="getFieldError('firstName')" role="alert">
+        {{ getFieldError('firstName') }}
+      </p>
+    </div>
 
-  <br><br>
+    <!-- Last Name -->
+    <div>
+      <label for="lastName">Last Name</label>
+      <input
+        id="lastName"
+        type="text"
+        name="lastName"
+        [(ngModel)]="user.lastName"
+        required
+        maxlength="50"
+        placeholder="Last Name"
+      />
+      <p *ngIf="getFieldError('lastName')" role="alert">
+        {{ getFieldError('lastName') }}
+      </p>
+    </div>
 
-  <input
-    type="text"
-    name="lastName"
-    [(ngModel)]="user.lastName"
-    placeholder="Last Name"
-  />
+    <!-- Role -->
+    <div>
+      <label for="role">Role</label>
+      <select
+        id="role"
+        name="role"
+        [(ngModel)]="user.role"
+        required>
+        <option *ngFor="let role of roles" [value]="role">
+          {{ role }}
+        </option>
+      </select>
+      <p *ngIf="getFieldError('role')" role="alert">
+        {{ getFieldError('role') }}
+      </p>
+    </div>
 
-  <br><br>
+    <!-- Actions -->
+    <button
+      type="submit"
+      [disabled]="userForm.invalid || isSaving">
+      {{
+        isSaving
+          ? (isEditMode ? 'Updating...' : 'Creating...')
+          : (isEditMode ? 'Update User' : 'Create User')
+      }}
+    </button>
 
-  <select
-    name="role"
-    [(ngModel)]="user.role"
-  >
+    <button
+      type="button"
+      routerLink="/admin/users"
+      [disabled]="isSaving">
+      Cancel
+    </button>
 
-    <option value="ADMIN">
-      ADMIN
-    </option>
+  </form>
 
-    <option value="REVIEWER">
-      REVIEWER
-    </option>
-
-    <option value="VIEWER">
-      VIEWER
-    </option>
-
-  </select>
-
-  <br><br>
-
-  <button type="submit">
-    Save User
-  </button>
-
-</form>
+</div>

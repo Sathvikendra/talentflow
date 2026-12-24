@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Requirement } from '../../../models/requirement.model';
 import { RequirementService } from '../../../services/requirement.service';
 import { RequirementFilterValues } from '../requirement-filters/requirement-filters.component';
@@ -17,7 +17,8 @@ export class RequirementList implements OnInit {
   errorMessage = '';
 
   constructor(
-    private readonly requirementService: RequirementService
+    private readonly requirementService: RequirementService,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -33,11 +34,13 @@ export class RequirementList implements OnInit {
         this.requirements = data;
         this.filteredRequirements = data;
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.errorMessage = error.message ||
           'Unable to load requirements. Please try again.';
         this.isLoading = false;
+        this.cdr.markForCheck();
       }
     });
   }

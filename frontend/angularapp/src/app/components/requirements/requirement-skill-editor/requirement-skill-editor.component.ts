@@ -1,10 +1,23 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output
+} from '@angular/core';
 
-export interface RequirementSkillItem {
-  skillName: string;
-  category: string;
-  importance: string;
+import {
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  Validators
+} from '@angular/forms';
+
+import { Skill } from '../../../models/skill.model';
+import { SkillImportance } from '../../../models/requirement-skill.model';
+
+export interface RequirementSkillSelection {
+  skillId: number;
+  importance: SkillImportance;
   minimumYears: number | null;
 }
 
@@ -12,13 +25,14 @@ export interface RequirementSkillItem {
   selector: 'app-requirement-skill-editor',
   standalone: false,
   styleUrl: './requirement-skill-editor.component.scss',
-  templateUrl: './requirement-skill-editor.component.html',
+  templateUrl: './requirement-skill-editor.component.html'
 })
 export class RequirementSkillEditor {
-  @Input() initialSkills: RequirementSkillItem[] = [];
+
+  @Input() availableSkills: Skill[] = [];
 
   @Output() skillsChanged =
-    new EventEmitter<RequirementSkillItem[]>();
+    new EventEmitter<RequirementSkillSelection[]>();
 
   skillForm: FormGroup;
 
@@ -29,44 +43,23 @@ export class RequirementSkillEditor {
   }
 
   ngOnInit(): void {
-    if (this.initialSkills.length > 0) {
-      this.initialSkills.forEach(skill => {
-        this.addSkill(skill);
-      });
-    } else {
-      this.addSkill();
-    }
+    this.addSkill();
   }
 
   get skills(): FormArray {
     return this.skillForm.get('skills') as FormArray;
   }
 
-  createSkillGroup(skill?: RequirementSkillItem): FormGroup {
+  createSkillGroup(): FormGroup {
     return this.fb.group({
-      skillName: [
-        skill?.skillName || '',
-        Validators.required
-      ],
-
-      category: [
-        skill?.category || ''
-      ],
-
-      importance: [
-        skill?.importance || 'REQUIRED',
-        Validators.required
-      ],
-
-      minimumYears: [
-        skill?.minimumYears ?? null,
-        Validators.min(0)
-      ]
+      skillId: [null, Validators.required],
+      importance: ['REQUIRED', Validators.required],
+      minimumYears: [null, Validators.min(0)]
     });
   }
 
-  addSkill(skill?: RequirementSkillItem): void {
-    this.skills.push(this.createSkillGroup(skill));
+  addSkill(): void {
+    this.skills.push(this.createSkillGroup());
     this.emitSkills();
   }
 
@@ -76,16 +69,26 @@ export class RequirementSkillEditor {
   }
 
   emitSkills(): void {
-    this.skillsChanged.emit(
-      this.skills.getRawValue() as RequirementSkillItem[]
-    );
+    const selections: RequirementSkillSelection[] =
+      this.skills.controls
+        .filter(control => control.valid)
+        .map(control => {
+          const value = control.getRawValue();
+
+          return {
+            skillId: Number(value.skillId),
+            importance: value.importance as SkillImportance,
+            minimumYears:
+              value.minimumYears === null || value.minimumYears === ''
+                ? null
+                : Number(value.minimumYears)
+          };
+        });
+
+    this.skillsChanged.emit(selections);
   }
 
   onSkillChange(): void {
     this.emitSkills();
-  }
-
-  getSkillValue(index: number): RequirementSkillItem {
-    return this.skills.at(index).getRawValue() as RequirementSkillItem;
   }
 }

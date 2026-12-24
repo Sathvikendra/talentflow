@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { L1Evaluation } from '../../../models/l1-evaluation.model';
 import { L1EvaluationService } from '../../../services/l1-evaluation.service';
 import { Router } from '@angular/router';
@@ -14,14 +14,15 @@ export class L1EvaluationList implements OnInit {
   filteredEvaluations: L1Evaluation[] = [];
 
   searchTerm = '';
-  selectedResult = 'ALL';
+  selectedResult: 'ALL' | 'PENDING' | 'CLEARED' | 'REJECTED' = 'ALL';
 
   isLoading = false;
   errorMessage = '';
 
   constructor(
     private readonly evaluationService: L1EvaluationService,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -34,13 +35,15 @@ export class L1EvaluationList implements OnInit {
 
     this.evaluationService.getAllEvaluations().subscribe({
       next: evaluations => {
-        this.evaluations = evaluations;
+        this.evaluations = evaluations ?? [];
         this.applyFilters();
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       error: error => {
         this.errorMessage = error?.message || 'Unable to load L1 evaluations.';
         this.isLoading = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -82,6 +85,10 @@ export class L1EvaluationList implements OnInit {
   }
 
   getResultLabel(result: string | null): string {
-    return result ?? 'PENDING';
+    if (!result) {
+      return 'PENDING';
+    }
+
+    return result;
   }
 }

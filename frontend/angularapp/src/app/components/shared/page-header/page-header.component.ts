@@ -3,10 +3,10 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 @Component({
   selector: 'app-page-header',
   standalone: false,
-  styleUrl: './page-header.component.scss',
   templateUrl: './page-header.component.html',
+  styleUrl: './page-header.component.scss',
 })
-export class PageHeader {
+export class PageHeaderComponent {
   @Input() title = '';
   @Input() description = '';
   @Input() actionLabel = '';

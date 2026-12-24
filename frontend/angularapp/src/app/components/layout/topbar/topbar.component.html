@@ -1,5 +1,6 @@
 
 <header class="topbar">
+
   <div class="topbar-start">
     <button
       type="button"
@@ -8,6 +9,7 @@
       [attr.aria-expanded]="!sidebarCollapsed"
       aria-controls="main-content"
       aria-label="Toggle sidebar">
+
       <span aria-hidden="true">☰</span>
     </button>
 
@@ -15,22 +17,39 @@
   </div>
 
   <div class="topbar-actions">
+
+    <!-- Notifications -->
+    <a
+      routerLink="/notifications"
+      routerLinkActive="active"
+      class="icon-button notification-button"
+      aria-label="Notifications"
+      title="Notifications">
+
+      <span aria-hidden="true">♧</span>
+    </a>
+
+    <!-- Account menu -->
     <div class="account-menu">
+
       <button
         type="button"
         class="account-trigger"
         (click)="toggleAccountMenu()"
         [attr.aria-expanded]="accountMenuOpen"
         aria-haspopup="true">
+
         <span class="user-avatar" aria-hidden="true">
           {{ userName.charAt(0).toUpperCase() }}
         </span>
 
         <span class="account-name">{{ userName }}</span>
         <span aria-hidden="true">⌄</span>
+
       </button>
 
       <div class="account-dropdown" *ngIf="accountMenuOpen">
+
         <p class="account-dropdown-heading">
           Signed in as {{ userName }}
         </p>
@@ -48,7 +67,9 @@
           (click)="closeAccountMenu()">
           Close menu
         </button>
+
       </div>
+
     </div>
   </div>
 </header>

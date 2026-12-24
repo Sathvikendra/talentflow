@@ -1,6 +1,8 @@
 import { NgModule, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { BrowserModule, provideClientHydration } from '@angular/platform-browser';
-import { HttpClientModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { authInterceptor } from './interceptors/auth.interceptor';
+import { errorInterceptor } from './interceptors/error.interceptor';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { AppRoutingModule } from './app-routing.module';
@@ -16,12 +18,12 @@ import { Topbar } from './components/layout/topbar/topbar.component';
 import { Breadcrumb } from './components/layout/breadcrumb/breadcrumb.component';
 
 // Shared components
-import { PageHeader } from './components/shared/page-header/page-header.component';
-import { LoadingSpinner } from './components/shared/loading-spinner/loading-spinner.component';
-import { EmptyState } from './components/shared/empty-state/empty-state.component';
-import { StatusBadge } from './components/shared/status-badge/status-badge.component';
-import { ErrorMessage } from './components/shared/error-message/error-message.component';
-import { ConfirmDialog } from './components/shared/confirm-dialog/confirm-dialog.component';
+import { PageHeaderComponent } from './components/shared/page-header/page-header.component';
+import { LoadingSpinnerComponent } from './components/shared/loading-spinner/loading-spinner.component';
+import { EmptyStateComponent } from './components/shared/empty-state/empty-state.component';
+import { StatusBadgeComponent } from './components/shared/status-badge/status-badge.component';
+import { ErrorMessageComponent } from './components/shared/error-message/error-message.component';
+import { ConfirmDialogComponent } from './components/shared/confirm-dialog/confirm-dialog.component';
 import { NotFound } from './components/shared/not-found/not-found.component';
 
 // Dashboard
@@ -46,6 +48,7 @@ import { SubmissionList } from './components/submissions/submission-list/submiss
 import { SubmissionDetail } from './components/submissions/submission-detail/submission-detail.component';
 import { SubmissionTimeline } from './components/submissions/submission-timeline/submission-timeline.component';
 import { SubmissionTransitionDialog } from './components/submissions/submission-transition-dialog/submission-transition-dialog.component';
+import { SubmissionForm } from './components/submissions/submission-form/submission-form.component';
 
 // L1 Evaluations
 import { L1EvaluationList } from './components/l1-evaluations/l1-evaluation-list/l1-evaluation-list.component';
@@ -83,12 +86,12 @@ import { AssessmentHistory } from './components/ai-assessments/assessment-histor
     Breadcrumb,
 
     // Shared
-    PageHeader,
-    LoadingSpinner,
-    EmptyState,
-    StatusBadge,
-    ErrorMessage,
-    ConfirmDialog,
+    PageHeaderComponent,
+    LoadingSpinnerComponent,
+    EmptyStateComponent,
+    StatusBadgeComponent,
+    ErrorMessageComponent,
+    ConfirmDialogComponent,
     NotFound,
 
     // Dashboard
@@ -135,11 +138,16 @@ import { AssessmentHistory } from './components/ai-assessments/assessment-histor
     SkillEvidenceList,
     InterviewQuestionList,
     AssessmentHistory,
+    SubmissionForm,
   ],
 
-  imports: [BrowserModule, AppRoutingModule, HttpClientModule, FormsModule, ReactiveFormsModule],
+  imports: [BrowserModule, AppRoutingModule, FormsModule, ReactiveFormsModule],
 
-  providers: [provideBrowserGlobalErrorListeners(), provideClientHydration()],
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideClientHydration(),
+    provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
+  ],
 
   bootstrap: [App],
 })

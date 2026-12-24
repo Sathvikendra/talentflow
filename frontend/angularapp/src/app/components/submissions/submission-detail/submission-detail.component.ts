@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Submission, SubmissionStatus } from '../../../models/submission.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SubmissionService } from '../../../services/submission.service';
@@ -16,11 +16,13 @@ export class SubmissionDetail implements OnInit {
   isLoading = false;
   errorMessage = '';
   showTransitionDialog = false;
+  historyRefreshKey = 0;
 
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
-    private readonly submissionService: SubmissionService
+    private readonly submissionService: SubmissionService,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -30,8 +32,9 @@ export class SubmissionDetail implements OnInit {
   loadSubmission(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
-    if (!id || Number.isNaN(id)) {
+    if (!Number.isInteger(id) || id <= 0) {
       this.errorMessage = 'Invalid submission ID.';
+      this.cdr.markForCheck();
       return;
     }
 
@@ -42,11 +45,13 @@ export class SubmissionDetail implements OnInit {
       next: (data: Submission) => {
         this.submission = data;
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.errorMessage =
           error.message || 'Unable to load submission.';
         this.isLoading = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -61,6 +66,7 @@ export class SubmissionDetail implements OnInit {
 
   onStatusUpdated(): void {
     this.showTransitionDialog = false;
+    this.historyRefreshKey++;
     this.loadSubmission();
   }
 

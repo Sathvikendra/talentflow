@@ -15,30 +15,33 @@ export interface Submission {
   candidateId: number;
   requirementId: number;
   currentStatus: SubmissionStatus;
-  submittedBy: number | null;
+  submittedBy: number;
   assignedTo: number | null;
   submissionNotes: string | null;
   assignedAt: string | null;
-  createdAt: string | null;
-  updatedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CreateSubmissionRequest {
   candidateId: number;
   requirementId: number;
-  submissionNotes: string | null;
+  submissionNotes?: string | null;
 }
 
+/**
+ * Status must not be changed through the normal update operation.
+ * Use the dedicated status endpoint instead.
+ */
 export interface UpdateSubmissionRequest {
-  currentStatus?: SubmissionStatus;
   assignedTo?: number | null;
   submissionNotes?: string | null;
 }
 
 export interface UpdateSubmissionStatusRequest {
   status: SubmissionStatus;
-  reason: string;
-  comments: string | null;
+  reason?: string | null;
+  comments?: string | null;
 }
 
 export interface AssignSubmissionRequest {

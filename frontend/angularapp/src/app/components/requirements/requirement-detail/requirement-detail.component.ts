@@ -1,24 +1,34 @@
-import { Component, OnInit } from '@angular/core';
-import { Requirement } from '../../../models/requirement.model';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+
+import { Requirement } from '../../../models/requirement.model';
+import { RequirementSkill } from '../../../models/requirement-skill.model';
+
 import { RequirementService } from '../../../services/requirement.service';
+import { RequirementSkillService } from '../../../services/requirement-skill.service';
 
 @Component({
   selector: 'app-requirement-detail',
   standalone: false,
   styleUrl: './requirement-detail.component.scss',
-  templateUrl: './requirement-detail.component.html',
+  templateUrl: './requirement-detail.component.html'
 })
 export class RequirementDetail implements OnInit {
+
   requirement: Requirement | null = null;
+  requirementSkills: RequirementSkill[] = [];
 
   isLoading = false;
+  isLoadingSkills = false;
   errorMessage = '';
+  skillsErrorMessage = '';
 
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
-    private readonly requirementService: RequirementService
+    private readonly requirementService: RequirementService,
+    private readonly requirementSkillService: RequirementSkillService,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -28,23 +38,48 @@ export class RequirementDetail implements OnInit {
   loadRequirement(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
-    if (!id || Number.isNaN(id)) {
+    if (!Number.isInteger(id) || id <= 0) {
       this.errorMessage = 'Invalid requirement ID.';
       return;
     }
 
     this.isLoading = true;
     this.errorMessage = '';
+    this.requirement = null;
 
     this.requirementService.getRequirementById(id).subscribe({
-      next: (data) => {
+      next: data => {
         this.requirement = data;
         this.isLoading = false;
+        this.cdr.markForCheck();
+        this.loadRequirementSkills(data.id);
       },
-      error: (error) => {
+      error: error => {
         this.errorMessage =
-          error.message || 'Unable to load requirement.';
+          error?.message || 'Unable to load requirement.';
         this.isLoading = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  loadRequirementSkills(requirementId: number): void {
+    this.isLoadingSkills = true;
+    this.skillsErrorMessage = '';
+
+    this.requirementSkillService.getAllRequirementSkills().subscribe({
+      next: data => {
+        this.requirementSkills = data.filter(
+          item => item.requirement?.id === requirementId
+        );
+        this.isLoadingSkills = false;
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        this.skillsErrorMessage =
+          error?.message || 'Unable to load requirement skills.';
+        this.isLoadingSkills = false;
+        this.cdr.markForCheck();
       }
     });
   }

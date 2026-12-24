@@ -44,8 +44,18 @@
   <!-- Requirement table -->
   <div
     class="table-container"
-    *ngIf="!isLoading && !errorMessage && requirements.length > 0 && filteredRequirements.length === 0">
-    <p>No requirements match the current filters.</p>
+    *ngIf="!isLoading && !errorMessage && filteredRequirements.length > 0">
+    <div
+      class="state-container"
+      *ngIf="
+        !isLoading &&
+        !errorMessage &&
+        requirements.length > 0 &&
+        filteredRequirements.length === 0">
+
+      <p>No requirements match the current filters.</p>
+
+    </div>
     <table class="requirement-table">
 
       <thead>

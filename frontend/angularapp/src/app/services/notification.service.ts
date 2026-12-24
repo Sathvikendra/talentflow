@@ -1,38 +1,50 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
-import { Notification }
-from '../models/notification.model';
+import { Notification } from '../models/notification.model';
+import { environment } from '../../environments/environment';
+
+export interface MarkAllNotificationsReadResponse {
+  updatedCount: number;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class NotificationService {
 
-  getNotifications():
-  Observable<Notification[]> {
+  private readonly apiUrl = `${environment.apiUrl}/notifications`;
 
-    return of([
-      {
-        id: 1,
-        title: 'Candidate Submitted',
-        message:
-          'Rahul Sharma submitted for Java Developer',
-        type: 'INFO',
-        isRead: false,
-        createdAt: '2026-10-25'
-      },
-      {
-        id: 2,
-        title: 'Interview Scheduled',
-        message:
-          'Interview created for Priya',
-        type: 'SUCCESS',
-        isRead: true,
-        createdAt: '2026-10-26'
-      }
-    ]);
+  constructor(private http: HttpClient) {}
 
+  getNotifications(): Observable<Notification[]> {
+    return this.http.get<Notification[]>(this.apiUrl);
   }
 
+  getUnreadNotifications(): Observable<Notification[]> {
+    return this.http.get<Notification[]>(`${this.apiUrl}/unread`);
+  }
+
+  getNotificationById(id: number): Observable<Notification> {
+    return this.http.get<Notification>(`${this.apiUrl}/${id}`);
+  }
+
+  markAsRead(id: number): Observable<Notification> {
+    return this.http.patch<Notification>(
+      `${this.apiUrl}/${id}/read`,
+      {}
+    );
+  }
+
+  markAllAsRead(): Observable<MarkAllNotificationsReadResponse> {
+    return this.http.patch<MarkAllNotificationsReadResponse>(
+      `${this.apiUrl}/read-all`,
+      {}
+    );
+  }
+
+  deleteNotification(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
 }

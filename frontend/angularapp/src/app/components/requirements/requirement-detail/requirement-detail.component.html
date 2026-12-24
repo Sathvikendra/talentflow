@@ -67,9 +67,57 @@
       <p><strong>Last Updated:</strong> {{ requirement.updatedAt ? (requirement.updatedAt | date:'medium') : 'Not available' }}</p>
     </section>
 
+    
     <section>
-      <h3>Skills</h3>
-      <p>Requirement skill information is not yet available through the backend API.</p>
+      <h3>Required Skills</h3>
+
+      <div *ngIf="isLoadingSkills">
+        Loading requirement skills...
+      </div>
+
+      <div *ngIf="!isLoadingSkills && skillsErrorMessage">
+        <p>{{ skillsErrorMessage }}</p>
+        <button
+          type="button"
+          (click)="loadRequirementSkills(requirement!.id)">
+          Retry
+        </button>
+      </div>
+
+      <div
+        *ngIf="
+          !isLoadingSkills &&
+          !skillsErrorMessage &&
+          requirementSkills.length === 0">
+
+        <p>No skills have been associated with this requirement.</p>
+      </div>
+
+      <table
+        *ngIf="
+          !isLoadingSkills &&
+          !skillsErrorMessage &&
+          requirementSkills.length > 0">
+
+        <thead>
+          <tr>
+            <th>Skill</th>
+            <th>Category</th>
+            <th>Importance</th>
+            <th>Minimum Experience</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of requirementSkills">
+            <td>{{ item.skill.name }}</td>
+            <td>{{ item.skill.category || 'Not specified' }}</td>
+            <td>{{ item.importance }}</td>
+            <td>{{ item.minimumYears ?? 'Not specified' }}</td>
+          </tr>
+        </tbody>
+
+      </table>
     </section>
 
   </ng-container>

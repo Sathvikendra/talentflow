@@ -7,8 +7,8 @@
     </div>
   </div>
 
-  <div *ngIf="isLoadingClients">
-    Loading clients...
+  <div *ngIf="isLoading">
+    Loading clients and skills...
   </div>
 
   <div *ngIf="errorMessage">
@@ -16,7 +16,7 @@
   </div>
 
   <form
-    *ngIf="!isLoadingClients"
+    *ngIf="!isLoading"
     [formGroup]="requirementForm"
     (ngSubmit)="submitForm()"
     novalidate>
@@ -181,6 +181,15 @@
           type="date"
           formControlName="targetFillDate">
       </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Requirement Skills</legend>
+
+      <app-requirement-skill-editor
+        [availableSkills]="skills"
+        (skillsChanged)="onSkillsChanged($event)">
+      </app-requirement-skill-editor>
     </fieldset>
 
     <div>

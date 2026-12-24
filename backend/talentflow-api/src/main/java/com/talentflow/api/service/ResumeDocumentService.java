@@ -105,15 +105,24 @@ public class ResumeDocumentService {
 
             ResumeDocument savedResume = resumeRepository.save(resume);
 
-            return new ResumeDocumentDTO.ResumeDocumentResponse(
-                    savedResume.getId(),
-                    candidate.getId(),
-                    savedResume.getOriginalFileName(),
-                    savedResume.getStoredFileName(),
-                    savedResume.getContentType(),
-                    savedResume.getFileSizeBytes(),
-                    savedResume.getParsingStatus()
-            );
+            ResumeDocument persistedResume = resumeRepository
+                    .findById(savedResume.getId())
+                    .orElse(savedResume);
+
+            return toResponse(persistedResume);
+            
+            // return new ResumeDocumentDTO.ResumeDocumentResponse(
+            //         savedResume.getId(),
+            //         candidate.getId(),
+            //         candidate.getFirstName() + " " +
+            //                 (candidate.getLastName() == null ? "" : candidate.getLastName()),
+            //         savedResume.getOriginalFileName(),
+            //         savedResume.getStoredFileName(),
+            //         savedResume.getContentType(),
+            //         savedResume.getFileSizeBytes(),
+            //         savedResume.getParsingStatus(),
+            //         savedResume.getUploadedAt()
+            // );
 
         } catch (IOException exception) {
             deleteStoredFile(storedFilePath);
@@ -152,18 +161,25 @@ public class ResumeDocumentService {
     }
 
     private ResumeDocumentDTO.ResumeDocumentResponse toResponse(
-        ResumeDocument resume
-        ) {
+            ResumeDocument resume
+    ) {
+        Candidate candidate = resume.getCandidate();
+
+        String candidateName = candidate.getFirstName() + " " +
+                (candidate.getLastName() == null ? "" : candidate.getLastName());
+
         return new ResumeDocumentDTO.ResumeDocumentResponse(
                 resume.getId(),
-                resume.getCandidate().getId(),
+                candidate.getId(),
+                candidateName.trim(),
                 resume.getOriginalFileName(),
                 resume.getStoredFileName(),
                 resume.getContentType(),
                 resume.getFileSizeBytes(),
-                resume.getParsingStatus()
+                resume.getParsingStatus(),
+                resume.getUploadedAt()
         );
-        }
+    }
 
     public List<ResumeDocumentDTO.ResumeDocumentResponse> getAllResumes() {
         return resumeRepository.findAll()

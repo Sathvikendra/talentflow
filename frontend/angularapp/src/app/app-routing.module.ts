@@ -1,3 +1,4 @@
+
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
@@ -16,14 +17,20 @@ import { RequirementList } from './components/requirements/requirement-list/requ
 import { RequirementForm } from './components/requirements/requirement-form/requirement-form.component';
 import { RequirementDetail } from './components/requirements/requirement-detail/requirement-detail.component';
 
-// Candidates and resumes
+// Candidates
 import { CandidateListComponent } from './components/candidates/candidate-list/candidate-list.component';
 import { CandidateFormComponent } from './components/candidates/candidate-form/candidate-form.component';
+import { CandidateDetailComponent } from './components/candidates/candidate-detail/candidate-detail.component';
+
+// Resumes
+import { ResumeListComponent } from './components/resumes/resume-list/resume-list.component';
 import { ResumeUploadComponent } from './components/resumes/resume-upload/resume-upload.component';
 import { ResumeDetail } from './components/resumes/resume-detail/resume-detail.component';
+
 // Submissions
 import { SubmissionList } from './components/submissions/submission-list/submission-list.component';
 import { SubmissionDetail } from './components/submissions/submission-detail/submission-detail.component';
+import { SubmissionForm } from './components/submissions/submission-form/submission-form.component';
 
 // L1 Evaluations
 import { L1EvaluationList } from './components/l1-evaluations/l1-evaluation-list/l1-evaluation-list.component';
@@ -34,26 +41,25 @@ import { L1EvaluationDetail } from './components/l1-evaluations/l1-evaluation-de
 import { ClientInterviewList } from './components/client-interviews/client-interview-list/client-interview-list.component';
 import { ClientInterviewForm } from './components/client-interviews/client-interview-form/client-interview-form.component';
 import { ClientInterviewDetail } from './components/client-interviews/client-interview-detail/client-interview-detail.component';
-import { ResumeListComponent } from './components/resumes/resume-list/resume-list.component';
-import { CandidateDetailComponent } from './components/candidates/candidate-detail/candidate-detail.component';
-//ai
-import { SkillEvidenceList } from './components/ai-assessments/skill-evidence-list/skill-evidence-list.component';
-import { InterviewQuestionList } from './components/ai-assessments/interview-question-list/interview-question-list.component';
-import { AssessmentHistory } from './components/ai-assessments/assessment-history/assessment-history.component';
+
+// Notifications and administration
+import { NotificationListComponent } from './components/notifications/notification-list/notification-list.component';
+import { UserListComponent } from './components/admin/user-list/user-list.component';
+import { UserForm } from './components/admin/user-form/user-form.component';
+
 const routes: Routes = [
 
-  // Default route
+  // Root redirects to login
   {
     path: '',
     redirectTo: 'login',
     pathMatch: 'full'
   },
 
-  // Public authentication route
+  // Public login page
   {
     path: 'login',
-    component: LoginComponent,
-    pathMatch: 'full'
+    component: LoginComponent
   },
 
   // Main application layout
@@ -81,11 +87,6 @@ const routes: Routes = [
         data: { breadcrumb: 'New Requirement' }
       },
       {
-        path: 'requirements/:id/edit',
-        component: RequirementForm,
-        data: { breadcrumb: 'Edit Requirement' }
-      },
-      {
         path: 'requirements/:id',
         component: RequirementDetail,
         data: { breadcrumb: 'Requirement Details' }
@@ -103,16 +104,33 @@ const routes: Routes = [
         data: { breadcrumb: 'Add Candidate' }
       },
       {
-        path: 'candidates/:id/edit',
-        component: CandidateFormComponent,
-        data: { breadcrumb: 'Edit Candidate' }
+        path: 'candidates/:id',
+        component: CandidateDetailComponent,
+        data: { breadcrumb: 'Candidate Details' }
       },
 
-      // Resume Upload
+      // Resumes
+      {
+        path: 'resumes',
+        component: ResumeListComponent,
+        data: { breadcrumb: 'Resumes' }
+      },
+      {
+        path: 'resumes/upload',
+        component: ResumeUploadComponent,
+        data: { breadcrumb: 'Upload Resume' }
+      },
+      {
+        path: 'resumes/:id',
+        component: ResumeDetail,
+        data: { breadcrumb: 'Resume Details' }
+      },
+
+      // Backward-compatible resume upload URL
       {
         path: 'resume-upload',
-        component: ResumeUploadComponent,
-        data: { breadcrumb: 'Resume Upload' }
+        redirectTo: 'resumes/upload',
+        pathMatch: 'full'
       },
 
       // Submissions
@@ -126,6 +144,11 @@ const routes: Routes = [
         component: SubmissionDetail,
         data: { breadcrumb: 'Submission Details' }
       },
+      {
+        path: 'submissions/new',
+        component: SubmissionForm,
+        data: { breadcrumb: 'New Submission' }
+      },
 
       // L1 Evaluations
       {
@@ -137,11 +160,6 @@ const routes: Routes = [
         path: 'l1-evaluations/new',
         component: L1EvaluationForm,
         data: { breadcrumb: 'New L1 Evaluation' }
-      },
-      {
-        path: 'l1-evaluations/:id/edit',
-        component: L1EvaluationForm,
-        data: { breadcrumb: 'Edit L1 Evaluation' }
       },
       {
         path: 'l1-evaluations/:id',
@@ -161,56 +179,49 @@ const routes: Routes = [
         data: { breadcrumb: 'New Client Interview' }
       },
       {
-        path: 'client-interviews/:id/edit',
-        component: ClientInterviewForm,
-        data: { breadcrumb: 'Edit Client Interview' }
-      },
-      {
         path: 'client-interviews/:id',
         component: ClientInterviewDetail,
         data: { breadcrumb: 'Interview Details' }
       },
 
-      // Default authenticated page
+      // Notifications
+      {
+        path: 'notifications',
+        component: NotificationListComponent,
+        data: { breadcrumb: 'Notifications' }
+      },
+
+      // Administration
+      {
+        path: 'admin/users',
+        component: UserListComponent,
+        data: { breadcrumb: 'User Management' }
+      },
+      {
+        path: 'admin/users/new',
+        component: UserForm,
+        data: { breadcrumb: 'Create User' }
+      },
+      {
+        path: 'admin/users/:id/edit',
+        component: UserForm,
+        data: { breadcrumb: 'Edit User' }
+      },
+
+      // Default child route
       {
         path: '',
         redirectTo: 'home',
         pathMatch: 'full'
-      },
-      {
-  path: 'resumes',
-  component: ResumeListComponent,
-  data: { breadcrumb: 'Resumes' }
-}
+      }
     ]
   },
 
-  // Unknown routes
+  // Unknown URLs
   {
     path: '**',
     component: NotFound
-  },
-  {
-  path: 'candidates/:id',
-  component: CandidateDetailComponent,
-  data: { breadcrumb: 'Candidate Details' }
-},
-{
-  path: 'resume-detail',
-  component: ResumeDetail
-},
-{
-  path: 'skill-evidence',
-  component: SkillEvidenceList
-},
-{
-  path: 'interview-questions',
-  component: InterviewQuestionList
-},
-{
-  path: 'assessment-history',
-  component: AssessmentHistory
-}
+  }
 ];
 
 @NgModule({

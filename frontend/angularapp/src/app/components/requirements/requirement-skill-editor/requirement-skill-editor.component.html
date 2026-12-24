@@ -1,11 +1,13 @@
 <div class="requirement-skill-editor">
 
-  <div>
-    <h3>Required Skills</h3>
-    <p>Add the technical and professional skills expected for this requirement.</p>
+  <h3>Required Skills</h3>
+  <p>Select existing skills and define their importance for this requirement.</p>
+
+  <div *ngIf="availableSkills.length === 0">
+    No skills are currently available. Add skills to the Skill master list first.
   </div>
 
-  <form [formGroup]="skillForm">
+  <div [formGroup]="skillForm">
 
     <div formArrayName="skills">
 
@@ -16,40 +18,27 @@
         <h4>Skill {{ i + 1 }}</h4>
 
         <div>
-          <label [for]="'skillName' + i">Skill Name *</label>
-
-          <input
-            [id]="'skillName' + i"
-            type="text"
-            formControlName="skillName"
-            placeholder="e.g. Java, Angular, MySQL"
-            (input)="onSkillChange()">
-
-          <small
-            *ngIf="skill.get('skillName')?.invalid
-                   && skill.get('skillName')?.touched">
-            Skill name is required.
-          </small>
-        </div>
-
-        <div>
-          <label [for]="'category' + i">Category</label>
+          <label [for]="'skillId' + i">Skill *</label>
 
           <select
-            [id]="'category' + i"
-            formControlName="category"
+            [id]="'skillId' + i"
+            formControlName="skillId"
             (change)="onSkillChange()">
 
-            <option value="">Select Category</option>
-            <option value="PROGRAMMING">Programming</option>
-            <option value="FRAMEWORK">Framework</option>
-            <option value="DATABASE">Database</option>
-            <option value="CLOUD">Cloud</option>
-            <option value="DEVOPS">DevOps</option>
-            <option value="TOOLS">Tools</option>
-            <option value="SOFT_SKILLS">Soft Skills</option>
-            <option value="OTHER">Other</option>
+            <option [ngValue]="null">Select Skill</option>
+
+            <option
+              *ngFor="let availableSkill of availableSkills"
+              [ngValue]="availableSkill.id">
+              {{ availableSkill.name }}
+              {{ availableSkill.category ? '(' + availableSkill.category + ')' : '' }}
+            </option>
           </select>
+
+          <small
+            *ngIf="skill.get('skillId')?.invalid && skill.get('skillId')?.touched">
+            Please select a skill.
+          </small>
         </div>
 
         <div>
@@ -59,7 +48,6 @@
             [id]="'importance' + i"
             formControlName="importance"
             (change)="onSkillChange()">
-
             <option value="REQUIRED">Required</option>
             <option value="PREFERRED">Preferred</option>
             <option value="OPTIONAL">Optional</option>
@@ -87,21 +75,21 @@
         </button>
 
         <hr>
-
       </div>
 
     </div>
 
-  </form>
+  </div>
 
   <button
     type="button"
-    (click)="addSkill()">
+    (click)="addSkill()"
+    [disabled]="availableSkills.length === 0">
     + Add Another Skill
   </button>
 
   <p *ngIf="skills.length === 0">
-    No skills have been added.
+    No skills selected.
   </p>
 
 </div>

@@ -1,18 +1,72 @@
 <div class="upload-container">
 
-  <h2>Resume Upload</h2>
+  <h2>Upload Resume</h2>
 
-  <input
-    type="file"
-    (change)="onFileSelected($event)"
-  >
+  <div *ngIf="isLoadingCandidates">
+    Loading candidates...
+  </div>
 
-  <br><br>
+  <div *ngIf="errorMessage" role="alert">
+    {{ errorMessage }}
+  </div>
 
-  <button
-    (click)="uploadResume()"
-  >
-    Upload Resume
-  </button>
+  <div *ngIf="successMessage" role="status">
+    {{ successMessage }}
+  </div>
+
+  <form (ngSubmit)="uploadResume()" *ngIf="!isLoadingCandidates">
+
+    <div>
+      <label for="candidate">Select Candidate</label>
+
+      <select
+        id="candidate"
+        name="candidate"
+        [(ngModel)]="selectedCandidateId"
+        required
+      >
+        <option [ngValue]="null">Choose a candidate</option>
+
+        <option
+          *ngFor="let candidate of candidates"
+          [ngValue]="candidate.id"
+        >
+          {{ candidate.firstName }} {{ candidate.lastName }}
+          ({{ candidate.candidateReference }})
+        </option>
+      </select>
+
+      <p *ngIf="candidates.length === 0">
+        No active candidates are available.
+      </p>
+    </div>
+
+    <div>
+      <label for="resumeFile">Select PDF Resume</label>
+
+      <input
+        id="resumeFile"
+        type="file"
+        accept=".pdf,application/pdf"
+        (change)="onFileSelected($event)"
+        [disabled]="isUploading"
+        required
+      />
+
+      <p *ngIf="selectedFile">
+        Selected file: {{ selectedFile.name }}
+      </p>
+
+      <p>PDF only. Maximum file size: 10 MB.</p>
+    </div>
+
+    <button
+      type="submit"
+      [disabled]="isUploading || candidates.length === 0"
+    >
+      {{ isUploading ? 'Uploading...' : 'Upload Resume' }}
+    </button>
+
+  </form>
 
 </div>

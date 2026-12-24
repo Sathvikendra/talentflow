@@ -1,92 +1,135 @@
-<div class="transition-dialog">
 
-  <div>
-    <h2>Change Submission Status</h2>
-    <p>Submission #{{ submission.id }}</p>
-  </div>
+<div class="dialog-overlay">
+  <div class="dialog-container">
 
-  <div>
-    <p>
-      <strong>Current Status:</strong>
-      {{ getStatusLabel(submission.currentStatus) }}
-    </p>
-  </div>
-
-  <form
-    [formGroup]="transitionForm"
-    (ngSubmit)="submitTransition()"
-    novalidate>
-
-    <div>
-      <label for="newStatus">New Status *</label>
-
-      <select id="newStatus" formControlName="status">
-        <option value="">Select New Status</option>
-
-        <option
-          *ngFor="let status of statuses"
-          [ngValue]="status"
-          [disabled]="status === submission.currentStatus">
-
-          {{ getStatusLabel(status) }}
-
-        </option>
-      </select>
-
-      <small
-        *ngIf="transitionForm.get('status')?.invalid
-               && transitionForm.get('status')?.touched">
-        Please select a status.
-      </small>
-    </div>
-
-    <div>
-      <label for="reason">Reason for Transition *</label>
-
-      <textarea
-        id="reason"
-        rows="3"
-        formControlName="reason"
-        placeholder="Explain why the submission status is changing">
-      </textarea>
-
-      <small
-        *ngIf="transitionForm.get('reason')?.invalid
-               && transitionForm.get('reason')?.touched">
-        A reason is required.
-      </small>
-    </div>
-
-    <div>
-      <label for="comments">Additional Comments</label>
-
-      <textarea
-        id="comments"
-        rows="4"
-        formControlName="comments"
-        placeholder="Optional comments">
-      </textarea>
-    </div>
-
-    <div *ngIf="errorMessage">
-      <p>{{ errorMessage }}</p>
-    </div>
-
-    <div>
-      <button
-        type="submit"
-        [disabled]="isSubmitting">
-        {{ isSubmitting ? 'Updating...' : 'Confirm Status Change' }}
-      </button>
+    <div class="dialog-header">
+      <h2>Change Submission Status</h2>
 
       <button
         type="button"
         (click)="cancel()"
-        [disabled]="isSubmitting">
-        Cancel
+        [disabled]="isSubmitting"
+        aria-label="Close dialog">
+        &times;
       </button>
     </div>
 
-  </form>
+    <div class="dialog-body">
 
+      <div class="current-status">
+        <label>Current Status</label>
+        <p>{{ getStatusLabel(submission.currentStatus) }}</p>
+      </div>
+
+      <form
+        [formGroup]="transitionForm"
+        (ngSubmit)="submitTransition()">
+
+        <div class="form-group">
+          <label for="status">New Status *</label>
+
+          <select
+            id="status"
+            formControlName="status">
+
+            <option value="">Select New Status</option>
+
+            <option
+              *ngFor="let status of availableStatuses"
+              [ngValue]="status">
+              {{ getStatusLabel(status) }}
+            </option>
+
+          </select>
+
+          <small
+            class="error-text"
+            *ngIf="
+              transitionForm.get('status')?.invalid &&
+              transitionForm.get('status')?.touched
+            ">
+            Please select a new status.
+          </small>
+
+          <small
+            *ngIf="availableStatuses.length === 0"
+            class="info-text">
+            No further status transitions are available for this submission.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="reason">Reason *</label>
+
+          <textarea
+            id="reason"
+            formControlName="reason"
+            rows="3"
+            maxlength="500"
+            placeholder="Enter the reason for this status change">
+          </textarea>
+
+          <small
+            class="error-text"
+            *ngIf="
+              transitionForm.get('reason')?.touched &&
+              transitionForm.get('reason')?.invalid
+            ">
+            A non-empty reason is required and must not exceed 500 characters.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="comments">Comments</label>
+
+          <textarea
+            id="comments"
+            formControlName="comments"
+            rows="4"
+            maxlength="2000"
+            placeholder="Additional comments (optional)">
+          </textarea>
+
+          <small
+            class="error-text"
+            *ngIf="
+              transitionForm.get('comments')?.hasError('maxlength') &&
+              transitionForm.get('comments')?.touched
+            ">
+            Comments cannot exceed 2000 characters.
+          </small>
+        </div>
+
+        <div
+          class="error-message"
+          *ngIf="errorMessage">
+          {{ errorMessage }}
+        </div>
+
+        <div class="dialog-actions">
+
+          <button
+            type="button"
+            (click)="cancel()"
+            [disabled]="isSubmitting">
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="
+              isSubmitting ||
+              availableStatuses.length === 0
+            ">
+
+            {{ isSubmitting ? 'Updating...' : 'Update Status' }}
+
+          </button>
+
+        </div>
+
+      </form>
+    </div>
+
+  </div>
 </div>

@@ -1,24 +1,17 @@
 <div
   class="notification-card"
   [class.read]="isRead"
+  (click)="onNotificationClick()"
 >
-
   <div class="header">
-
     <h4>{{ title }}</h4>
 
     <span class="type">
       {{ type }}
     </span>
-
   </div>
 
-  <p>
-    {{ message }}
-  </p>
+  <p>{{ message }}</p>
 
-  <small>
-    {{ createdAt }}
-  </small>
-
+  <small>{{ createdAt }}</small>
 </div>

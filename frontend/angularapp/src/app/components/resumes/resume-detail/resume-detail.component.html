@@ -1,42 +1,58 @@
 <div class="resume-detail">
 
-  <h2>Resume Detail</h2>
+  <h2>Resume Details</h2>
 
-  <p>
-    <strong>Candidate:</strong>
-    {{ resume?.candidateName }}
-  </p>
+  <div *ngIf="isLoading">
+    Loading resume details...
+  </div>
 
-  <p>
-    <strong>File Name:</strong>
-    {{ resume?.originalFileName }}
-  </p>
+  <div *ngIf="errorMessage" role="alert">
+    {{ errorMessage }}
+  </div>
 
-  <p>
-    <strong>Content Type:</strong>
-    {{ resume?.contentType }}
-  </p>
+  <div *ngIf="resume && !isLoading">
 
-  <p>
-    <strong>File Size:</strong>
-    {{ resume?.fileSizeBytes }}
-  </p>
+    <p>
+      <strong>Resume ID:</strong>
+      {{ resume.id }}
+    </p>
 
-  <p>
-    <strong>Parsing Status:</strong>
-    {{ resume?.parsingStatus }}
-  </p>
+    <p>
+      <strong>Candidate:</strong>
+      {{ resume.candidateName }}
+    </p>
 
-  <p>
-    <strong>Uploaded:</strong>
-    {{ resume?.uploadedAt }}
-  </p>
+    <p>
+      <strong>Candidate ID:</strong>
+      {{ resume.candidateId }}
+    </p>
 
-  <h3>Extracted Resume Text</h3>
+    <p>
+      <strong>File Name:</strong>
+      {{ resume.originalFileName }}
+    </p>
 
-  <div class="resume-text">
+    <p>
+      <strong>Content Type:</strong>
+      {{ resume.contentType }}
+    </p>
 
-    {{ resume?.extractedText }}
+    <p>
+      <strong>File Size:</strong>
+      {{ formatFileSize(resume.fileSizeBytes) }}
+    </p>
+
+    <p>
+      <strong>Parsing Status:</strong>
+      {{ resume.parsingStatus }}
+    </p>
+
+    <p>
+      <strong>Uploaded:</strong>
+      {{ resume.uploadedAt
+        ? (resume.uploadedAt | date:'medium')
+        : 'Not available' }}
+    </p>
 
   </div>
 

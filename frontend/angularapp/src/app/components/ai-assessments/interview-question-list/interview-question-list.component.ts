@@ -1,45 +1,18 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+
+import { AiAssessment } from '../../../models/ai-assessment.model';
 
 @Component({
   selector: 'app-interview-question-list',
   standalone: false,
   styleUrl: './interview-question-list.component.scss',
-  templateUrl: './interview-question-list.component.html',
+  templateUrl: './interview-question-list.component.html'
 })
 export class InterviewQuestionList {
 
+  @Input() assessment: AiAssessment | null = null;
 
-   questions: any[] = [];
-
-  ngOnInit(): void {
-
-    this.questions = [
-
-      {
-        skill: 'Java',
-        question:
-          'Explain the difference between HashMap and ConcurrentHashMap.'
-      },
-
-      {
-        skill: 'Spring Boot',
-        question:
-          'What is dependency injection and how is it implemented in Spring?'
-      },
-
-      {
-        skill: 'Microservices',
-        question:
-          'How would you handle communication between microservices?'
-      },
-
-      {
-        skill: 'AWS',
-        question:
-          'Which AWS services have you used in your projects?'
-      }
-
-    ];
-
+  get questions(): unknown {
+    return this.assessment?.interviewQuestions ?? null;
   }
 }

@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { catchError, Observable } from 'rxjs';
-import { environment } from '../../environments/environment.development';
+import { environment } from '../../environments/environment';
 import { HttpClient } from '@angular/common/http';
-import { ApiError } from './api-error.service';
+import { ApiErrorService } from './api-error.service';
 import { StatusHistory } from '../models/status-history.model';
 
 @Injectable({
@@ -13,7 +13,7 @@ export class StatusHistoryService {
 
   constructor(
     private readonly http: HttpClient,
-    private readonly apiErrorService: ApiError
+    private readonly apiErrorService: ApiErrorService
   ) {}
 
   getHistoryBySubmissionId(

@@ -1,4 +1,10 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnChanges,
+  SimpleChanges,
+  ChangeDetectorRef
+} from '@angular/core';
 import { StatusHistory } from '../../../models/status-history.model';
 import { StatusHistoryService } from '../../../services/status-history.service';
 
@@ -8,8 +14,9 @@ import { StatusHistoryService } from '../../../services/status-history.service';
   styleUrl: './submission-timeline.component.scss',
   templateUrl: './submission-timeline.component.html',
 })
-export class SubmissionTimeline implements OnInit, OnChanges {
+export class SubmissionTimeline implements OnChanges {
   @Input() submissionId!: number;
+  @Input() refreshKey = 0;
 
   history: StatusHistory[] = [];
 
@@ -17,17 +24,15 @@ export class SubmissionTimeline implements OnInit, OnChanges {
   errorMessage = '';
 
   constructor(
-    private readonly statusHistoryService: StatusHistoryService
+    private readonly statusHistoryService: StatusHistoryService,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
-  ngOnInit(): void {
-    if (this.submissionId) {
-      this.loadHistory();
-    }
-  }
-
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['submissionId'] && !changes['submissionId'].firstChange) {
+    if (
+      (changes['submissionId'] || changes['refreshKey']) &&
+      this.submissionId
+    ) {
       this.loadHistory();
     }
   }
@@ -43,19 +48,16 @@ export class SubmissionTimeline implements OnInit, OnChanges {
     this.statusHistoryService
       .getHistoryBySubmissionId(this.submissionId)
       .subscribe({
-        next: (data: StatusHistory[]) => {
-          this.history = [...data].sort(
-            (a, b) =>
-              new Date(a.changedAt).getTime() -
-              new Date(b.changedAt).getTime()
-          );
-
+        next: data => {
+          this.history = data ?? [];
           this.isLoading = false;
+          this.cdr.markForCheck();
         },
-        error: (error) => {
+        error: error => {
           this.errorMessage =
-            error.message || 'Unable to load status history.';
+            error?.message || 'Unable to load status history.';
           this.isLoading = false;
+          this.cdr.markForCheck();
         }
       });
   }

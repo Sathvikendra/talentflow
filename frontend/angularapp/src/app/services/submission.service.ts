@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { environment } from '../../environments/environment.development';
+import { environment } from '../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { catchError, Observable } from 'rxjs';
-import { ApiError } from './api-error.service';
-import { AssignSubmissionRequest, CreateSubmissionRequest, Submission, UpdateSubmissionRequest, UpdateSubmissionStatusRequest } from '../models/submission.model';
+import { ApiErrorService } from './api-error.service';
+import { AssignSubmissionRequest, CreateSubmissionRequest, Submission, SubmissionStatus, UpdateSubmissionRequest, UpdateSubmissionStatusRequest } from '../models/submission.model';
 
 @Injectable({
   providedIn: 'root',
@@ -13,7 +13,7 @@ export class SubmissionService {
 
   constructor(
     private readonly http: HttpClient,
-    private readonly apiErrorService: ApiError
+    private readonly apiErrorService: ApiErrorService
   ) {}
 
   getAllSubmissions(): Observable<Submission[]> {
@@ -44,7 +44,7 @@ export class SubmissionService {
     );
   }
 
-  getSubmissionsByStatus(status: string): Observable<Submission[]> {
+  getSubmissionsByStatus(status: SubmissionStatus): Observable<Submission[]> {
     return this.http.get<Submission[]>(
       `${this.apiUrl}/status/${encodeURIComponent(status)}`
     ).pipe(

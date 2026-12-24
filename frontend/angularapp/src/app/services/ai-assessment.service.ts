@@ -1,26 +1,85 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+import {
+  AiAssessment,
+  AIAssessmentStatus,
+  CreateAiAssessmentRequest,
+  CompleteAiAssessmentRequest,
+  FailAiAssessmentRequest
+} from '../models/ai-assessment.model';
+
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AiAssessmentService {
 
-  getAssessment(): Observable<any> {
+  private readonly apiUrl =
+    `${environment.apiUrl}/ai-assessments`;
 
-    return of({
+  constructor(private http: HttpClient) {}
 
-      id: 1,
+  createAssessment(
+    request: CreateAiAssessmentRequest
+  ): Observable<AiAssessment> {
+    return this.http.post<AiAssessment>(
+      this.apiUrl,
+      request
+    );
+  }
 
-      candidateId: 1,
+  getAllAssessments(
+    status?: AIAssessmentStatus
+  ): Observable<AiAssessment[]> {
 
-      matchScore: 82,
+    let params = new HttpParams();
 
-      summary:
-        'Strong Java and Spring Boot skills.',
+    if (status) {
+      params = params.set('status', status);
+    }
 
-      status: 'COMPLETED'
+    return this.http.get<AiAssessment[]>(
+      this.apiUrl,
+      { params }
+    );
+  }
 
-    });
+  getAssessmentById(
+    id: number
+  ): Observable<AiAssessment> {
+    return this.http.get<AiAssessment>(
+      `${this.apiUrl}/${id}`
+    );
+  }
+
+  getAssessmentsBySubmissionId(
+    submissionId: number
+  ): Observable<AiAssessment[]> {
+    return this.http.get<AiAssessment[]>(
+      `${this.apiUrl}/submission/${submissionId}`
+    );
+  }
+
+  completeAssessment(
+    id: number,
+    request: CompleteAiAssessmentRequest
+  ): Observable<AiAssessment> {
+    return this.http.patch<AiAssessment>(
+      `${this.apiUrl}/${id}/complete`,
+      request
+    );
+  }
+
+  failAssessment(
+    id: number,
+    request: FailAiAssessmentRequest
+  ): Observable<AiAssessment> {
+    return this.http.patch<AiAssessment>(
+      `${this.apiUrl}/${id}/fail`,
+      request
+    );
   }
 }

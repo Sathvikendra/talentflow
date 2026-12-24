@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { environment } from '../../environments/environment.development';
+import { environment } from '../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { catchError, Observable } from 'rxjs';
-import { ApiError } from './api-error.service';
+import { ApiErrorService } from './api-error.service';
 import { ClientInterview, CreateClientInterviewRequest, RecordClientInterviewResultRequest, ScheduleClientInterviewRequest, UpdateClientInterviewRequest } from '../models/client-interview.model';
 
 @Injectable({
@@ -13,7 +13,7 @@ export class ClientInterviewService {
 
   constructor(
     private readonly http: HttpClient,
-    private readonly apiErrorService: ApiError
+    private readonly apiErrorService: ApiErrorService
   ) {}
 
   getAllInterviews(): Observable<ClientInterview[]> {

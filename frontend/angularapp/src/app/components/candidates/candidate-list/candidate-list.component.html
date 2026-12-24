@@ -1,29 +1,72 @@
-<h2>Candidates</h2>
+<div class="candidate-list-page">
 
-<table>
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>Reference</th>
-      <th>Name</th>
-      <th>Email</th>
-      <th>Company</th>
-      <th>Status</th>
-    </tr>
-  </thead>
+  <div class="page-header">
+    <h1>Candidates</h1>
+    
+    <button type="button" routerLink="/candidates/new">
+      Add Candidate
+    </button>
+  </div>
 
-  <tbody>
-    @for(candidate of candidates; track candidate.id) {
+  <div *ngIf="isLoading">
+    Loading candidates...
+  </div>
 
-      <tr>
-        <td>{{ candidate.id }}</td>
-        <td>{{ candidate.candidateReference }}</td>
-        <td>{{ candidate.firstName }} {{ candidate.lastName }}</td>
-        <td>{{ candidate.email }}</td>
-        <td>{{ candidate.currentCompany }}</td>
-        <td>{{ candidate.status }}</td>
-      </tr>
+  <div *ngIf="!isLoading && errorMessage">
+    <p>{{ errorMessage }}</p>
+    <button type="button" (click)="loadCandidates()">Retry</button>
+  </div>
 
-    }
-  </tbody>
-</table>
+  <div *ngIf="!isLoading && !errorMessage && candidates.length === 0">
+    <p>No candidates found.</p>
+    <button type="button" routerLink="/candidates/new">
+      Add First Candidate
+    </button>
+  </div>
+
+  <div *ngIf="!isLoading && !errorMessage && candidates.length > 0">
+
+    <table>
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Current Company</th>
+          <th>Experience</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let candidate of candidates">
+          <td>{{ candidate.candidateReference }}</td>
+
+          <td>
+            {{ candidate.firstName }} {{ candidate.lastName || '' }}
+          </td>
+
+          <td>{{ candidate.email }}</td>
+
+          <td>{{ candidate.currentCompany || 'Not specified' }}</td>
+
+          <td>
+            {{ candidate.totalExperienceYears ?? 'Not specified' }}
+          </td>
+
+          <td>{{ getStatusLabel(candidate.status) }}</td>
+
+          <td>
+            <button
+              type="button"
+              [routerLink]="['/candidates', candidate.id]">
+              View
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+</div>

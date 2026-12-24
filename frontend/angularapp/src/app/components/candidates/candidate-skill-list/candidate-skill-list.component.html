@@ -1,49 +1,125 @@
-<h2>Candidate Skills</h2>
+<div class="candidate-skill-list">
 
-<table>
+  <h3>Skills</h3>
 
-  <thead>
+  <div *ngIf="isLoading">
+    Loading skills...
+  </div>
 
-    <tr>
-      <th>Candidate</th>
-      <th>Skill</th>
-      <th>Proficiency</th>
-      <th>Experience</th>
-      <th>Source</th>
-    </tr>
+  <div *ngIf="!isLoading && errorMessage">
+    <p>{{ errorMessage }}</p>
+    <button type="button" (click)="loadCandidateSkills()">Retry</button>
+  </div>
 
-  </thead>
+  <div *ngIf="!isLoading && !errorMessage && candidateSkills.length === 0">
+    <p>No skills have been recorded for this candidate.</p>
+  </div>
 
-  <tbody>
+  <table *ngIf="!isLoading && candidateSkills.length > 0">
+    <thead>
+      <tr>
+        <th>Skill</th>
+        <th>Category</th>
+        <th>Proficiency</th>
+        <th>Experience</th>
+        <th>Source</th>
+      </tr>
+    </thead>
 
-    <tr
-      *ngFor="
-      let skill of candidateSkills
-      "
-    >
+    <tbody>
+      <tr *ngFor="let item of candidateSkills">
+        <td>{{ item.skill.name }}</td>
+        <td>{{ item.skill.category || 'Not specified' }}</td>
+        <td>{{ item.proficiency || 'Not specified' }}</td>
+        <td>{{ item.yearsExperience ?? 'Not specified' }}</td>
+        <td>{{ item.source }}</td>
+      </tr>
+    </tbody>
+  </table>
 
-      <td>
-        {{ skill.candidateId }}
-      </td>
+  <hr>
 
-      <td>
-        {{ skill.skillId }}
-      </td>
+  <h4>Add Candidate Skill</h4>
 
-      <td>
-        {{ skill.proficiency }}
-      </td>
+  <p *ngIf="successMessage">{{ successMessage }}</p>
+  <p *ngIf="errorMessage">{{ errorMessage }}</p>
 
-      <td>
-        {{ skill.yearsExperience }}
-      </td>
+  <form (ngSubmit)="addCandidateSkill()">
 
-      <td>
-        {{ skill.source }}
-      </td>
+    <div>
+      <label for="candidateSkillId">Skill *</label>
 
-    </tr>
+      <select
+        id="candidateSkillId"
+        name="selectedSkillId"
+        [(ngModel)]="selectedSkillId"
+        required>
 
-  </tbody>
+        <option [ngValue]="null">Select Skill</option>
 
-</table>
+        <option
+          *ngFor="let skill of availableSkills"
+          [ngValue]="skill.id">
+          {{ skill.name }}
+        </option>
+
+      </select>
+    </div>
+
+    <div>
+      <label for="proficiency">Proficiency</label>
+
+      <select
+        id="proficiency"
+        name="proficiency"
+        [(ngModel)]="proficiency">
+
+        <option value="">Select Proficiency</option>
+        <option value="BEGINNER">Beginner</option>
+        <option value="INTERMEDIATE">Intermediate</option>
+        <option value="ADVANCED">Advanced</option>
+        <option value="EXPERT">Expert</option>
+
+      </select>
+    </div>
+
+    <div>
+      <label for="yearsExperience">Years of Experience</label>
+
+      <input
+        id="yearsExperience"
+        type="number"
+        name="yearsExperience"
+        min="0"
+        step="0.5"
+        [(ngModel)]="yearsExperience">
+    </div>
+
+    <div>
+      <label for="skillSource">Source *</label>
+
+      <input
+        id="skillSource"
+        type="text"
+        name="source"
+        [(ngModel)]="source"
+        required
+        maxlength="30">
+    </div>
+
+    <button
+      type="submit"
+      [disabled]="isSaving || availableSkills.length === 0">
+
+      {{ isSaving ? 'Adding...' : 'Add Skill' }}
+
+    </button>
+
+    <p *ngIf="availableSkills.length === 0">
+      All available skills are already associated with this candidate,
+      or no skills have been created yet.
+    </p>
+
+  </form>
+
+</div>

@@ -3,8 +3,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError, Observable } from 'rxjs';
 
-import { environment } from '../../environments/environment.development';
-import { ApiError } from './api-error.service';
+import { environment } from '../../environments/environment';
+import { ApiErrorService } from './api-error.service';
 import { Client } from '../models/client.model';
 
 @Injectable({
@@ -15,7 +15,7 @@ export class ClientService {
 
   constructor(
     private readonly http: HttpClient,
-    private readonly apiErrorService: ApiError
+    private readonly apiErrorService: ApiErrorService
   ) {}
 
   getAllClients(): Observable<Client[]> {

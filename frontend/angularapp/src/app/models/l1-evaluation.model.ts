@@ -13,16 +13,16 @@ export interface L1Evaluation {
   technicalComments: string | null;
   overallComments: string | null;
   recommendation: string | null;
-  createdAt: string | null;
-  updatedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CreateL1EvaluationRequest {
   submissionId: number;
   interviewerId: number;
-  scheduledAt: string | null;
-  durationMinutes: number | null;
-  meetingLink: string | null;
+  scheduledAt?: string | null;
+  durationMinutes?: number | null;
+  meetingLink?: string | null;
 }
 
 export interface ScheduleL1EvaluationRequest {

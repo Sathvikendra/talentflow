@@ -1,6 +1,9 @@
-import { Component, OnInit } from '@angular/core';
-import { ClientInterview, ClientInterviewResult } from '../../../models/client-interview.model';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import {
+  ClientInterview,
+  ClientInterviewResult
+} from '../../../models/client-interview.model';
 import { ClientInterviewService } from '../../../services/client-interview.service';
 
 @Component({
@@ -11,6 +14,7 @@ import { ClientInterviewService } from '../../../services/client-interview.servi
 })
 export class ClientInterviewDetail implements OnInit {
   interview: ClientInterview | null = null;
+  interviewId: number | null = null;
 
   isLoading = false;
   isSaving = false;
@@ -31,17 +35,19 @@ export class ClientInterviewDetail implements OnInit {
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
-    private readonly interviewService: ClientInterviewService
+    private readonly interviewService: ClientInterviewService,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
-    if (!id || Number.isNaN(id)) {
+    if (!Number.isInteger(id) || id <= 0) {
       this.errorMessage = 'Invalid client interview ID.';
       return;
     }
 
+    this.interviewId = id;
     this.loadInterview(id);
   }
 
@@ -52,26 +58,45 @@ export class ClientInterviewDetail implements OnInit {
     this.interviewService.getInterviewById(id).subscribe({
       next: interview => {
         this.interview = interview;
-        this.clientInterviewerName = interview.clientInterviewerName ?? '';
-        this.clientInterviewerEmail = interview.clientInterviewerEmail ?? '';
-        this.scheduledAt = this.toDateTimeLocal(interview.scheduledAt);
-        this.durationMinutes = interview.durationMinutes;
-        this.meetingLink = interview.meetingLink ?? '';
-        this.conductedAt = this.toDateTimeLocal(interview.conductedAt);
-        this.comments = interview.comments ?? '';
-        this.result = interview.result ?? 'ACCEPTED';
+        this.populateForm(interview);
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       error: error => {
         this.errorMessage =
           error?.message || 'Unable to load client interview.';
         this.isLoading = false;
+        this.cdr.markForCheck();
       }
     });
   }
 
+  private populateForm(interview: ClientInterview): void {
+    this.clientInterviewerName = interview.clientInterviewerName ?? '';
+    this.clientInterviewerEmail = interview.clientInterviewerEmail ?? '';
+    this.scheduledAt = this.toDateTimeLocal(interview.scheduledAt);
+    this.durationMinutes = interview.durationMinutes;
+    this.meetingLink = interview.meetingLink ?? '';
+    this.conductedAt = this.toDateTimeLocal(interview.conductedAt);
+    this.comments = interview.comments ?? '';
+    this.result = interview.result ?? 'ACCEPTED';
+  }
+
   updateInterview(): void {
+    if (this.isSaving) return;
+
     if (!this.interview || this.interview.result !== null) {
+      this.errorMessage = 'Completed interviews cannot be updated.';
+      return;
+    }
+
+    if (this.clientInterviewerName.trim().length > 255) {
+      this.errorMessage = 'Interviewer name cannot exceed 255 characters.';
+      return;
+    }
+
+    if (this.clientInterviewerEmail.trim().length > 255) {
+      this.errorMessage = 'Interviewer email cannot exceed 255 characters.';
       return;
     }
 
@@ -86,28 +111,44 @@ export class ClientInterviewDetail implements OnInit {
     }).subscribe({
       next: interview => {
         this.interview = interview;
+        this.populateForm(interview);
         this.successMessage = 'Interview details updated successfully.';
         this.isSaving = false;
+        this.cdr.markForCheck();
       },
       error: error => {
         this.errorMessage =
           error?.message || 'Unable to update interview details.';
         this.isSaving = false;
+        this.cdr.markForCheck();
       }
     });
   }
 
   scheduleInterview(): void {
+    if (this.isSaving) return;
+
     if (!this.interview || !this.scheduledAt) {
       this.errorMessage = 'Please provide the scheduled date and time.';
       return;
     }
 
+    if (this.interview.result !== null) {
+      this.errorMessage = 'Completed interviews cannot be rescheduled.';
+      return;
+    }
+
     if (
       this.durationMinutes !== null &&
-      this.durationMinutes <= 0
+      (!Number.isInteger(this.durationMinutes) ||
+        this.durationMinutes <= 0)
     ) {
-      this.errorMessage = 'Duration must be greater than zero.';
+      this.errorMessage = 'Duration must be a positive whole number.';
+      return;
+    }
+
+    if (this.meetingLink.trim().length > 1000) {
+      this.errorMessage = 'Meeting link cannot exceed 1000 characters.';
       return;
     }
 
@@ -122,21 +163,23 @@ export class ClientInterviewDetail implements OnInit {
     }).subscribe({
       next: interview => {
         this.interview = interview;
-        this.scheduledAt = this.toDateTimeLocal(interview.scheduledAt);
-        this.durationMinutes = interview.durationMinutes;
-        this.meetingLink = interview.meetingLink ?? '';
+        this.populateForm(interview);
         this.successMessage = 'Interview schedule saved successfully.';
         this.isSaving = false;
+        this.cdr.markForCheck();
       },
       error: error => {
         this.errorMessage =
           error?.message || 'Unable to schedule client interview.';
         this.isSaving = false;
+        this.cdr.markForCheck();
       }
     });
   }
 
   recordResult(): void {
+    if (this.isSaving) return;
+
     if (!this.interview || !this.conductedAt) {
       this.errorMessage = 'Please provide the conducted date and time.';
       return;
@@ -156,9 +199,7 @@ export class ClientInterviewDetail implements OnInit {
       `Record the client interview result as ${this.result}? This will also update the submission status.`
     );
 
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed) return;
 
     this.isSaving = true;
     this.errorMessage = '';
@@ -171,20 +212,32 @@ export class ClientInterviewDetail implements OnInit {
     }).subscribe({
       next: interview => {
         this.interview = interview;
+        this.populateForm(interview);
         this.successMessage =
-          'Interview result recorded. The submission status was updated by the backend.';
+          'Interview result recorded successfully. The submission status has been updated by the backend.';
         this.isSaving = false;
+        this.cdr.markForCheck();
       },
       error: error => {
         this.errorMessage =
           error?.message || 'Unable to record interview result.';
         this.isSaving = false;
+        this.cdr.markForCheck();
       }
     });
   }
 
   goBack(): void {
+    if (this.isSaving) return;
     this.router.navigate(['/client-interviews']);
+  }
+
+  retryLoad(): void {
+    if (this.interviewId === null || this.isLoading) {
+      return;
+    }
+
+    this.loadInterview(this.interviewId);
   }
 
   private toDateTimeLocal(value: string | null): string {

@@ -1,0 +1,92 @@
+<div class="submission-form-page">
+  <h1>Create Candidate Submission</h1>
+  <p>Submit an existing candidate against an open requirement.</p>
+
+  <p *ngIf="isLoading">Loading candidates and requirements...</p>
+
+  <div *ngIf="!isLoading">
+    <p *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <p *ngIf="candidates.length === 0">
+      No candidates are available.
+    </p>
+
+    <p *ngIf="requirements.length === 0">
+      No open requirements are available.
+    </p>
+
+    <form
+      *ngIf="candidates.length > 0 && requirements.length > 0"
+      (ngSubmit)="createSubmission()">
+
+      <div>
+        <label for="candidateId">Candidate *</label>
+
+        <select
+          id="candidateId"
+          name="candidateId"
+          [(ngModel)]="candidateId"
+          required>
+
+          <option [ngValue]="null">Select candidate</option>
+
+          <option
+            *ngFor="let candidate of candidates"
+            [ngValue]="candidate.id">
+
+            {{ getCandidateName(candidate) }}
+            ({{ candidate.candidateReference }})
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label for="requirementId">Requirement *</label>
+
+        <select
+          id="requirementId"
+          name="requirementId"
+          [(ngModel)]="requirementId"
+          required>
+
+          <option [ngValue]="null">Select requirement</option>
+
+          <option
+            *ngFor="let requirement of requirements"
+            [ngValue]="requirement.id">
+
+            {{ requirement.rrNumber }} - {{ requirement.title }}
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label for="submissionNotes">Submission Notes</label>
+
+        <textarea
+          id="submissionNotes"
+          name="submissionNotes"
+          rows="4"
+          maxlength="2000"
+          [(ngModel)]="submissionNotes"
+          placeholder="Optional notes about this submission">
+        </textarea>
+      </div>
+
+      <div *ngIf="errorMessage">
+        <p>{{ errorMessage }}</p>
+      </div>
+
+      <button type="submit" [disabled]="isSaving">
+        {{ isSaving ? 'Creating...' : 'Create Submission' }}
+      </button>
+
+      <button
+        type="button"
+        (click)="cancel()"
+        [disabled]="isSaving">
+        Cancel
+      </button>
+    </form>
+  </div>
+</div>

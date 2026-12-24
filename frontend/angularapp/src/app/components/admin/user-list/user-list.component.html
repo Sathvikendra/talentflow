@@ -1,47 +1,115 @@
-<h2>Users</h2>
+<div class="user-list-page">
 
-<table>
+  <!-- Page Header -->
+  <app-page-header
+    title="Users"
+    description="Manage TalentFlow users and their access."
+    actionLabel="Create User"
+    (actionClicked)="navigateToCreateUser()">
+  </app-page-header>
 
-  <thead>
+  <!-- Loading -->
+  <app-loading-spinner
+    *ngIf="isLoading"
+    message="Loading users...">
+  </app-loading-spinner>
 
-    <tr>
+  <!-- Loading Error -->
+  <app-error-message
+    *ngIf="!isLoading && errorMessage"
+    title="Unable to load users"
+    [message]="errorMessage"
+    retryLabel="Retry"
+    (retryRequested)="loadUsers()">
+  </app-error-message>
 
-      <th>ID</th>
+  <!-- Empty State -->
+  <app-empty-state
+    *ngIf="!isLoading && !errorMessage && users.length === 0"
+    title="No users found"
+    description="Users will appear here once they are created.">
+  </app-empty-state>
 
-      <th>Username</th>
+  <!-- Users Table -->
+  <table
+    *ngIf="!isLoading && !errorMessage && users.length > 0">
 
-      <th>Email</th>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Name</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
 
-      <th>Role</th>
+    <tbody>
+      <tr *ngFor="let user of users">
 
-      <th>Status</th>
+        <td>{{ user.id }}</td>
+        <td>{{ user.username }}</td>
+        <td>{{ user.email }}</td>
 
-    </tr>
+        <td>
+          {{ user.firstName }} {{ user.lastName }}
+        </td>
 
-  </thead>
+        <td>{{ user.role }}</td>
 
-  <tbody>
+        <td>
+          <app-status-badge
+            [status]="user.active ? 'ACTIVE' : 'INACTIVE'">
+          </app-status-badge>
+        </td>
 
-    <tr
-      *ngFor="
-        let user of users
-      "
-    >
+        <td>
+          <button
+            type="button"
+            [routerLink]="['/admin/users', user.id, 'edit']">
+            Edit
+          </button>
 
-      <td>{{ user.id }}</td>
+          <button
+            *ngIf="user.active"
+            type="button"
+            [disabled]="isDeactivating"
+            (click)="requestDeactivation(user)">
+            Deactivate
+          </button>
 
-      <td>{{ user.username }}</td>
+          <span *ngIf="!user.active">
+            Inactive
+          </span>
+        </td>
 
-      <td>{{ user.email }}</td>
+      </tr>
+    </tbody>
+  </table>
 
-      <td>{{ user.role }}</td>
+  <!-- Confirmation Dialog -->
+  <app-confirm-dialog
+    [visible]="showConfirmDialog"
+    title="Deactivate User?"
+    [message]="selectedUser
+      ? 'Are you sure you want to deactivate ' + selectedUser.username + '?'
+      : 'Are you sure you want to deactivate this user?'"
+    confirmLabel="Deactivate"
+    cancelLabel="Cancel"
+    [destructive]="true"
+    [busy]="isDeactivating"
+    (confirmed)="confirmDeactivation()"
+    (cancelled)="cancelDeactivation()">
 
-      <td>
-        {{ user.active }}
-      </td>
+    <!-- Action Error -->
+    <app-error-message
+      *ngIf="actionErrorMessage"
+      title="Unable to deactivate user"
+      [message]="actionErrorMessage">
+    </app-error-message>
 
-    </tr>
+  </app-confirm-dialog>
 
-  </tbody>
-
-</table>
+</div>

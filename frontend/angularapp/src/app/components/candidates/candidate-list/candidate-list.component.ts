@@ -1,13 +1,10 @@
-import { Component, OnInit } from '@angular/core';
-//import { CommonModule } from '@angular/common';
-
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Candidate, CandidateStatus } from '../../../models/candidate.model';
 import { CandidateService } from '../../../services/candidate.service';
-import { Candidate } from '../../../models/candidate.model';
 
 @Component({
   selector: 'app-candidate-list',
   standalone: false,
- // imports: [CommonModule],
   templateUrl: './candidate-list.component.html',
   styleUrl: './candidate-list.component.scss'
 })
@@ -15,20 +12,37 @@ export class CandidateListComponent implements OnInit {
 
   candidates: Candidate[] = [];
 
+  isLoading = false;
+  errorMessage = '';
+
   constructor(
-    private candidateService: CandidateService
+    private readonly candidateService: CandidateService,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
-    this.candidateService
-      .getAllCandidates()
-      .subscribe({
-        next: (data) => {
-          this.candidates = data;
-        },
-        error: (error) => {
-          console.error(error);
-        }
-      });
+    this.loadCandidates();
+  }
+
+  loadCandidates(): void {
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.candidateService.getAllCandidates().subscribe({
+      next: data => {
+        this.candidates = data;
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        this.errorMessage = error?.message || 'Unable to load candidates.';
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  getStatusLabel(status: CandidateStatus): string {
+    return status.replace(/_/g, ' ');
   }
 }

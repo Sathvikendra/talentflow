@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError } from 'rxjs';
 
-import { environment } from '../../environments/environment.development';
-import { ApiError } from './api-error.service';
+import { environment } from '../../environments/environment';
+import { ApiErrorService } from './api-error.service';
 
 import {
   Requirement,
@@ -19,7 +19,7 @@ export class RequirementService {
 
   constructor(
     private readonly http: HttpClient,
-    private readonly apiError: ApiError
+    private readonly apiError: ApiErrorService
   ) {}
 
   getAllRequirements(): Observable<Requirement[]> {

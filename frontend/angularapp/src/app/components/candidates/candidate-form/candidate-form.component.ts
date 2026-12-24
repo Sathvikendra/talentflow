@@ -1,12 +1,15 @@
-import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, ChangeDetectorRef } from '@angular/core';
+import { NgForm } from '@angular/forms';
+import { Router } from '@angular/router';
 
 import { CandidateService } from '../../../services/candidate.service';
+import { CurrentUserService } from '../../../services/current-user.service';
+
+import { CreateCandidateRequest } from '../../../models/candidate.model';
 
 @Component({
   selector: 'app-candidate-form',
   standalone: false,
-  //imports: [FormsModule],
   templateUrl: './candidate-form.component.html',
   styleUrl: './candidate-form.component.scss'
 })
@@ -18,31 +21,75 @@ export class CandidateFormComponent {
     lastName: '',
     email: '',
     phone: '',
-    totalExperienceYears: 0,
+    totalExperienceYears: null as number | null,
     currentTitle: '',
     currentCompany: '',
     currentLocation: '',
     preferredLocation: '',
-    noticePeriodDays: 0,
-    profileSummary: '',
-    createdBy: 7
+    noticePeriodDays: null as number | null,
+    profileSummary: ''
   };
 
+  isSaving = false;
+  errorMessage = '';
+
   constructor(
-    private candidateService: CandidateService
+    private readonly candidateService: CandidateService,
+    private readonly currentUserService: CurrentUserService,
+    private readonly router: Router,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
-  saveCandidate() {
+  saveCandidate(form: NgForm): void {
+    this.errorMessage = '';
 
-    this.candidateService
-      .createCandidate(this.candidate)
-      .subscribe({
-        next: () => {
-          alert('Candidate Created Successfully');
-        },
-        error: (error) => {
-          console.error(error);
-        }
-      });
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      return;
+    }
+
+    const currentUserId = this.currentUserService.userId;
+
+    if (!currentUserId) {
+      this.errorMessage =
+        'Unable to identify the logged-in user. Please log in again.';
+      return;
+    }
+
+    const request: CreateCandidateRequest = {
+      candidateReference: this.candidate.candidateReference.trim(),
+      firstName: this.candidate.firstName.trim(),
+      lastName: this.candidate.lastName.trim() || null,
+      email: this.candidate.email.trim(),
+      phone: this.candidate.phone.trim() || null,
+      totalExperienceYears: this.candidate.totalExperienceYears,
+      currentTitle: this.candidate.currentTitle.trim() || null,
+      currentCompany: this.candidate.currentCompany.trim() || null,
+      currentLocation: this.candidate.currentLocation.trim() || null,
+      preferredLocation: this.candidate.preferredLocation.trim() || null,
+      noticePeriodDays: this.candidate.noticePeriodDays,
+      profileSummary: this.candidate.profileSummary.trim() || null,
+      createdBy: currentUserId
+    };
+
+    this.isSaving = true;
+
+    this.candidateService.createCandidate(request).subscribe({
+      next: createdCandidate => {
+        this.isSaving = false;
+        this.cdr.markForCheck();
+        this.router.navigate(['/candidates', createdCandidate.id]);
+      },
+      error: error => {
+        this.errorMessage =
+          error?.message || 'Unable to create candidate.';
+        this.isSaving = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  cancel(): void {
+    this.router.navigate(['/candidates']);
   }
 }

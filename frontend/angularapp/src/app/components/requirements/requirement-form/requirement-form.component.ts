@@ -1,113 +1,129 @@
-import { Component, Input } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { forkJoin } from 'rxjs';
+
 import { Client } from '../../../models/client.model';
+import { Skill } from '../../../models/skill.model';
+import {
+  CreateRequirementRequest,
+  Requirement
+} from '../../../models/requirement.model';
+
 import { RequirementService } from '../../../services/requirement.service';
 import { ClientService } from '../../../services/client.service';
-import { Router } from '@angular/router';
-import { CreateRequirementRequest } from '../../../models/requirement.model';
+import { CurrentUserService } from '../../../services/current-user.service';
+import { SkillService } from '../../../services/skill.service';
+import { RequirementSkillService } from '../../../services/requirement-skill.service';
+
+import { RequirementSkillSelection } from '../requirement-skill-editor/requirement-skill-editor.component';
 
 @Component({
   selector: 'app-requirement-form',
   standalone: false,
   styleUrl: './requirement-form.component.scss',
-  templateUrl: './requirement-form.component.html',
+  templateUrl: './requirement-form.component.html'
 })
-export class RequirementForm {
-  @Input() currentUserId: number | null = null;
+export class RequirementForm implements OnInit {
 
   requirementForm!: FormGroup;
 
   clients: Client[] = [];
+  skills: Skill[] = [];
+  selectedSkills: RequirementSkillSelection[] = [];
 
+  isLoading = false;
   isLoadingClients = false;
   isSubmitting = false;
 
   errorMessage = '';
-  successMessage = '';
 
   constructor(
     private readonly fb: FormBuilder,
     private readonly requirementService: RequirementService,
     private readonly clientService: ClientService,
-    private readonly router: Router
+    private readonly currentUserService: CurrentUserService,
+    private readonly skillService: SkillService,
+    private readonly requirementSkillService: RequirementSkillService,
+    private readonly router: Router,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
     this.initializeForm();
-    this.loadClients();
+    this.loadFormData();
   }
 
   initializeForm(): void {
     this.requirementForm = this.fb.group({
-
       rrNumber: ['', [
         Validators.required,
         Validators.maxLength(50)
       ]],
-
       clientId: [null, Validators.required],
-
       title: ['', [
         Validators.required,
         Validators.maxLength(200)
       ]],
-
       description: ['', Validators.required],
-
       employmentType: [null],
-
       location: [''],
-
       workMode: ['', Validators.required],
-
       onshoreOrOffshore: ['', Validators.required],
-
-      minExperienceYears: [null, [
-        Validators.min(0)
-      ]],
-
-      maxExperienceYears: [null, [
-        Validators.min(0)
-      ]],
-
+      minExperienceYears: [null, Validators.min(0)],
+      maxExperienceYears: [null, Validators.min(0)],
       positionsCount: [1, [
         Validators.required,
         Validators.min(1)
       ]],
-
       priority: [null],
-
       targetFillDate: [null]
-
     });
   }
 
-  loadClients(): void {
+  loadFormData(): void {
+    this.isLoading = true;
     this.isLoadingClients = true;
+    this.errorMessage = '';
 
-    this.clientService.getAllClients().subscribe({
-      next: (data) => {
-        this.clients = data.filter(client => client.isActive);
+    forkJoin({
+      clients: this.clientService.getAllClients(),
+      skills: this.skillService.getAllSkills()
+    }).subscribe({
+      next: result => {
+        this.clients = result.clients.filter(client => client.isActive);
+        this.skills = result.skills;
+
+        this.isLoading = false;
         this.isLoadingClients = false;
+        this.cdr.markForCheck();
       },
-      error: (error) => {
+      error: error => {
         this.errorMessage =
-          error.message || 'Unable to load clients.';
+          error?.message || 'Unable to load clients and skills.';
+
+        this.isLoading = false;
         this.isLoadingClients = false;
+        this.cdr.markForCheck();
       }
     });
   }
 
+  onSkillsChanged(skills: RequirementSkillSelection[]): void {
+    this.selectedSkills = skills;
+  }
+
   submitForm(): void {
     this.errorMessage = '';
-    this.successMessage = '';
 
     if (this.requirementForm.invalid) {
       this.requirementForm.markAllAsTouched();
       return;
     }
 
-    if (this.currentUserId === null || this.currentUserId <= 0) {
+    const currentUserId = this.currentUserService.userId;
+
+    if (!currentUserId) {
       this.errorMessage =
         'Unable to identify the logged-in user. Please log in again.';
       return;
@@ -145,25 +161,56 @@ export class RequirementForm {
           ? null : Number(maxExperience),
       positionsCount: Number(formValue.positionsCount),
       priority: formValue.priority || null,
-      createdBy: this.currentUserId,
+      createdBy: currentUserId,
       targetFillDate: formValue.targetFillDate || null
     };
 
     this.isSubmitting = true;
 
     this.requirementService.createRequirement(request).subscribe({
-      next: (createdRequirement) => {
-        this.isSubmitting = false;
-
-        this.router.navigate([
-          '/requirements',
-          createdRequirement.id
-        ]);
+      next: createdRequirement => {
+        this.createRequirementSkills(createdRequirement);
       },
-      error: (error) => {
+      error: error => {
         this.errorMessage =
-          error.message || 'Unable to create requirement.';
+          error?.message || 'Unable to create requirement.';
         this.isSubmitting = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private createRequirementSkills(requirement: Requirement): void {
+    if (this.selectedSkills.length === 0) {
+      this.isSubmitting = false;
+      this.cdr.markForCheck();
+      this.router.navigate(['/requirements', requirement.id]);
+      return;
+    }
+
+    const requests = this.selectedSkills.map(item =>
+      this.requirementSkillService.createRequirementSkill({
+        requirementId: requirement.id,
+        skillId: item.skillId,
+        importance: item.importance,
+        minimumYears: item.minimumYears
+      })
+    );
+
+    forkJoin(requests).subscribe({
+      next: () => {
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
+        this.router.navigate(['/requirements', requirement.id]);
+      },
+      error: error => {
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
+        this.errorMessage =
+          'The requirement was created, but one or more skill associations could not be saved. Open the requirement and retry the missing skill associations.';
+        this.cdr.markForCheck();
+        
+          console.error('Requirement skill creation failed:', error);
       }
     });
   }

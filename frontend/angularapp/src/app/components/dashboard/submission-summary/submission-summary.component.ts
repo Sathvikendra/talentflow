@@ -14,8 +14,5 @@ export interface SubmissionStatusSummary {
 })
 export class SubmissionSummary {
   @Input() statuses: SubmissionStatusSummary[] = [];
-
-  get totalSubmissions(): number {
-    return this.statuses.reduce((total, item) => total + item.count, 0);
-  }
+  @Input() totalSubmissions = 0;
 }

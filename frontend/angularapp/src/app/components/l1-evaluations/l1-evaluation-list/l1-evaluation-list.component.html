@@ -32,7 +32,12 @@
 
   <p *ngIf="isLoading">Loading evaluations...</p>
 
-  <p *ngIf="errorMessage">{{ errorMessage }}</p>
+  <div *ngIf="errorMessage">
+    <p>{{ errorMessage }}</p>
+    <button type="button" (click)="loadEvaluations()">
+      Retry
+    </button>
+  </div>
 
   <div *ngIf="!isLoading && !errorMessage">
     <p *ngIf="filteredEvaluations.length === 0">

@@ -1,7 +1,12 @@
-import { Component, OnInit } from '@angular/core';
-import { ClientInterview, ClientInterviewResult } from '../../../models/client-interview.model';
-import { ClientInterviewService } from '../../../services/client-interview.service';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
+import {
+  ClientInterview,
+  ClientInterviewResult
+} from '../../../models/client-interview.model';
+import { ClientInterviewService } from '../../../services/client-interview.service';
+
+type InterviewResultFilter = 'ALL' | 'PENDING' | ClientInterviewResult;
 
 @Component({
   selector: 'app-client-interview-list',
@@ -14,14 +19,15 @@ export class ClientInterviewList implements OnInit {
   filteredInterviews: ClientInterview[] = [];
 
   searchTerm = '';
-  selectedResult = 'ALL';
+  selectedResult: InterviewResultFilter = 'ALL';
 
   isLoading = false;
   errorMessage = '';
 
   constructor(
     private readonly interviewService: ClientInterviewService,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -34,14 +40,16 @@ export class ClientInterviewList implements OnInit {
 
     this.interviewService.getAllInterviews().subscribe({
       next: interviews => {
-        this.interviews = interviews;
+        this.interviews = interviews ?? [];
         this.applyFilters();
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
       error: error => {
         this.errorMessage =
           error?.message || 'Unable to load client interviews.';
         this.isLoading = false;
+        this.cdr.markForCheck();
       }
     });
   }

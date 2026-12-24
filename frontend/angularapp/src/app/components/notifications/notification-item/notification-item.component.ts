@@ -1,4 +1,4 @@
-import { Component,Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'app-notification-item',
@@ -8,13 +8,17 @@ import { Component,Input } from '@angular/core';
 })
 export class NotificationItem {
 
-   @Input() title = '';
-
+  @Input() title = '';
   @Input() message = '';
-
   @Input() type = '';
-
   @Input() createdAt = '';
-
   @Input() isRead = false;
+
+  @Output() markRead = new EventEmitter<void>();
+
+  onNotificationClick(): void {
+    if (!this.isRead) {
+      this.markRead.emit();
+    }
+  }
 }

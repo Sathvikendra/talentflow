@@ -1,16 +1,31 @@
-<h2>Suggested Interview Questions</h2>
+<div class="interview-question-container">
 
-<div
-  class="question-card"
-  *ngFor="let question of questions"
->
+  <h2>Suggested Interview Questions</h2>
 
-  <h4>
-    {{ question.skill }}
-  </h4>
+  <ng-container *ngIf="assessment as currentAssessment">
 
-  <p>
-    {{ question.question }}
+    <ng-container *ngIf="currentAssessment.assessmentStatus === 'COMPLETED'; else assessmentPending">
+
+      <ng-container *ngIf="currentAssessment.interviewQuestions; else noQuestions">
+
+        <pre>{{ currentAssessment.interviewQuestions | json }}</pre>
+
+      </ng-container>
+
+    </ng-container>
+
+    <ng-template #assessmentPending>
+      <p>Interview questions are not available yet.</p>
+    </ng-template>
+
+    <ng-template #noQuestions>
+      <p>No interview questions were generated for this assessment.</p>
+    </ng-template>
+
+  </ng-container>
+
+  <p *ngIf="!assessment">
+    No assessment selected.
   </p>
 
 </div>

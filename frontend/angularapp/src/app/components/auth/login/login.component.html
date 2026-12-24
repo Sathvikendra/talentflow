@@ -1,9 +1,11 @@
 <form (ngSubmit)="login()">
+
   <input
     type="text"
     name="username"
     [(ngModel)]="username"
     placeholder="Username"
+    autocomplete="username"
     required
   />
 
@@ -12,8 +14,16 @@
     name="password"
     [(ngModel)]="password"
     placeholder="Password"
+    autocomplete="current-password"
     required
   />
 
-  <button type="submit">Login</button>
+  <p *ngIf="errorMessage" role="alert">
+    {{ errorMessage }}
+  </p>
+
+  <button type="submit" [disabled]="isLoading">
+    {{ isLoading ? 'Signing in...' : 'Login' }}
+  </button>
+
 </form>
